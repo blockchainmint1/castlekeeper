@@ -2,6 +2,7 @@ import { ffHeaders } from "./ff-sign";
 const BASE_PATH = "/api/public/v1/partner";
 const ORIGIN = "https://filefingerprint.com";
 
+function b64url(t: string) { let b = ""; for (const x of new TextEncoder().encode(t)) b += String.fromCharCode(x); return btoa(b).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
 export class FFError extends Error { constructor(public status: number, public code: string, msg: string) { super(msg); } }
 
 function key() {
@@ -13,7 +14,7 @@ async function call<T>(method: "GET" | "POST", path: string, opts: { json?: unkn
   const full = BASE_PATH + path;
   let body: BodyInit | null = null; let signed = ""; const h: Record<string, string> = {};
   if (opts.json !== undefined) { signed = JSON.stringify(opts.json); body = signed; h["content-type"] = "application/json"; }
-  if (opts.form) { signed = opts.form.meta; const fd = new FormData(); fd.append("meta", opts.form.meta); fd.append("file", opts.form.file, opts.form.filename); body = fd; }
+  if (opts.form) { signed = opts.form.meta; h["X-FF-Meta"] = b64url(opts.form.meta); const fd = new FormData(); fd.append("file", opts.form.file, opts.form.filename); body = fd; }
   const res = await fetch(ORIGIN + full, { method, body, headers: { ...h, ...(await ffHeaders(key(), method, full, signed)) } });
   const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) { console.error("FF partner", res.status, data); throw new FFError(res.status, String(data["error"] ?? "error"), String(data["message"] ?? `File Fingerprint error ${res.status}`)); }

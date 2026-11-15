@@ -9,6 +9,14 @@ const FRIENDLY: Record<string, string> = {
   not_configured: "The File Fingerprint link isn't switched on yet.",
   asset_not_found: "That record book isn't yours in File Fingerprint.",
   too_large: "That file is over File Fingerprint's 25 MB limit.",
+  no_wallet: "Link your HME Wallet in File Fingerprint (Settings), then try again.",
+  partner_off: "You've switched Castle Keeper off in File Fingerprint. Turn it back on under Settings → Connected apps.",
+  daily_limit: "File Fingerprint's daily limit for your account is reached (50 seals / 25 record books a day). Try again tomorrow.",
+  in_progress: "That one is still saving in File Fingerprint. Give it a few minutes.",
+  fuel_unavailable: "File Fingerprint couldn't check your fuel just now. Try again in a moment.",
+  member_blocked: "Your File Fingerprint account is inactive.",
+  asset_not_linked: "That record book isn't linked to Castle Keeper yet. Link it again.",
+  size_mismatch: "The file doesn't match its recorded size, so nothing was sealed.",
   fingerprint_mismatch: "The file doesn't match its fingerprint, so nothing was sealed.",
 };
 async function memberId(userId: string) {
@@ -54,7 +62,7 @@ export const sealMedia = createServerFn({ method: "POST" })
     const { ff } = await import("./ff-partner.server");
     const r = await ff.addRecord(home.ff_asset_id, {
       hmeMemberId: m, name: entry.title.slice(0, 200), sha256: media.sha256, size: media.size_bytes,
-      externalRef: media.id, takenAt: new Date(media.created_at).toISOString(), note: `Maintenance proof logged ${entry.performed_on}`,
+      externalRef: media.id, takenAt: new Date(media.created_at).toISOString(), note: `Maintenance proof logged ${entry.performed_on} (logged time is Castle Keeper's claim)`,
     }, file.data, media.path.split("/").pop() ?? "proof");
     await admin.from("ff_seals").upsert({ media_id: media.id, user_id: context.userId, home_id: home.id, record_id: r.recordId, status: r.status, cid: r.cid, txid: r.txid, anchored_at: r.anchoredAt, public_url: r.publicUrl, error: null, updated_at: new Date().toISOString() });
     return r;
