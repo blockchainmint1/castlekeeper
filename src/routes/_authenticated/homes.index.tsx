@@ -43,7 +43,7 @@ function Homes() {
       {occupancy === "rent" && <p className="mt-3 text-sm text-muted-foreground">Next you'll upload your lease — we'll spell out exactly what's on you, so you don't end up in default or footing a costly repair bill.</p>}
       <form onSubmit={go} className="mt-6 flex flex-col gap-3 sm:flex-row">
         <div className="relative flex-1"><MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input className="h-11 pl-9" placeholder="11588 Wild Rose Lane, Anna TX 75409" value={address} onChange={(e) => setAddress(e.target.value)} required /></div>
+          <Input className="h-11 pl-9" placeholder="123 Main Street, Anywhere USA" value={address} onChange={(e) => setAddress(e.target.value)} required /></div>
         <Button size="lg" disabled={busy} className="h-11">{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Researching… (~1 min)</> : "Survey my castle"}</Button>
       </form>
       <h2 className="mt-14 text-2xl font-bold">Your realm</h2>
