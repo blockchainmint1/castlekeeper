@@ -1,7 +1,7 @@
 // TEXITcoin (TXC) per-user deposit wallets + credit ledger. Server-only.
 import { aiCostUsd, canUseAi, liveRateAcceptable, planPeriod, unsettledTotal, usdToTxc } from "@/lib/billing-rules";
 export { liveRateAcceptable, unsettledTotal };
-// Addresses derive from TXC_SEED at m/44'/696969'/0'/0/<index> (legacy P2PKH, version 0x42).
+// Addresses derive from SEED at m/44'/696969'/0'/0/<index> (legacy P2PKH, version 0x42).
 // Private keys are derived only when sweeping; never stored.
 import { HDKey } from "@scure/bip32";
 import { mnemonicToSeedSync } from "@scure/bip39";
@@ -18,8 +18,8 @@ export const TXC_PATH = "m/44'/696969'/0'/0";
 let _account: HDKey | null = null;
 function account(): HDKey {
   if (_account) return _account;
-  const phrase = (process.env["TXC_SEED"])?.trim();
-  if (!phrase) throw new Error("TXC_SEED is not configured");
+  const phrase = ((process.env["SEED"] ?? process.env["TXC_SEED"]))?.trim();
+  if (!phrase) throw new Error("SEED is not configured");
   _account = HDKey.fromMasterSeed(mnemonicToSeedSync(phrase)).derive(TXC_PATH);
   return _account;
 }
@@ -112,7 +112,7 @@ export async function ensureWallet(userId: string): Promise<{ address: string; d
 async function grantWelcome(userId: string, address: string) {
   const s = await getSettings();
   if (!(s.free_txc > 0)) return;
-  if (!process.env["TXC_SEED"]) return;
+  if (!seedConfigured()) return;
   const db = await admin();
   const { data: already } = await db.from("credit_ledger").select("id").eq("user_id", userId).eq("kind", "grant").limit(1);
   if (already?.length) return;
@@ -193,7 +193,7 @@ type EsploraTx = {
  * Skips transactions the app itself sent (settlements to the treasury), so the
  * change they return to the wallet isn't counted as a new deposit. */
 export async function scanDeposits(): Promise<{ scanned: number; credited: number }> {
-  if (!process.env["TXC_SEED"]) return { scanned: 0, credited: 0 };
+  if (!seedConfigured()) return { scanned: 0, credited: 0 };
   const db = await admin();
   const { data: wallets } = await db.from("txc_wallets").select("user_id, address");
   if (!wallets?.length) return { scanned: 0, credited: 0 };
@@ -300,7 +300,7 @@ export function treasuryAddress(): string {
  */
 export async function settleCharges(): Promise<{ settled: number; txids: string[]; errors: string[] }> {
   const out = { settled: 0, txids: [] as string[], errors: [] as string[] };
-  if (!process.env["TXC_SEED"]) return out;
+  if (!seedConfigured()) return out;
   const db = await admin();
   const treasury = treasuryAddress();
   const { data: rows } = await db.from("credit_ledger").select("id, user_id, txc").eq("kind", "charge").is("reference", null);
@@ -382,7 +382,10 @@ async function isAdmin(userId: string) {
   return Boolean(data);
 }
 
-const seedConfigured = () => Boolean(process.env["TXC_SEED"]);
+/** True only when a valid recovery phrase is set, so a bad secret never blocks the AI. */
+export function seedConfigured() {
+  try { account(); return true; } catch { return false; }
+}
 
 /** Throws OUT_OF_CREDITS when the member's wallet is more than $1 below zero. Off until the seed is set; admins never blocked. */
 export async function assertCanUseAi(userId: string) {

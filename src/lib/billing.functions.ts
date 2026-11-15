@@ -7,7 +7,7 @@ export const getMyWallet = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const w = await import("@/lib/txc-wallet.server");
     const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
-    if (!process.env["TXC_SEED"]) return { configured: false as const, isAdmin: Boolean(isAdmin) };
+    if (!w.seedConfigured()) return { configured: false as const, isAdmin: Boolean(isAdmin) };
     const wallet = await w.ensureWallet(context.userId);
     const [onChain, available, settings, price] = await Promise.all([w.getBalance(context.userId), w.availableBalance(context.userId), w.getSettings(), w.getLiveTxcPrice()]);
     const { data: ledger } = await context.supabase
@@ -40,7 +40,7 @@ export const getBillingAdmin = createServerFn({ method: "POST" })
       context.supabase.from("credit_ledger").select("user_id, kind, txc, usd").limit(100000),
       context.supabase.from("txc_sweeps").select("*").order("created_at", { ascending: false }).limit(20),
     ]);
-    const seedConfigured = Boolean(process.env["TXC_SEED"]);
+    const seedConfigured = w.seedConfigured();
     const treasury = seedConfigured ? w.treasuryAddress() : null;
     const [settings, price, treasuryBalance] = await Promise.all([w.getSettings(), w.getLiveTxcPrice(), treasury ? w.addressBalance(treasury) : null]);
     const spent = new Map<string, number>();

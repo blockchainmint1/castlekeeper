@@ -15,3 +15,4 @@
 - [ ] TXC wallet goes live — waiting on Bobby: new TXC seed, node access, admin account
 - [ ] Card top-ups ($10/$25/$50) — Bobby said not yet
 - [ ] Set monthly per-home price (currently $0/off) — waiting on Bobby
+- [x] Wallet reads the SEED secret (Bobby)
