@@ -39,7 +39,7 @@ export function AddressAutocomplete({ value, onChange }: { value: string; onChan
           if (!open || !items.length) return;
           if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => (a + 1) % items.length); }
           else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => (a <= 0 ? items.length - 1 : a - 1)); }
-          else if (e.key === "Enter" && active >= 0) { e.preventDefault(); pick(items[active].text); }
+          else if (e.key === "Enter" && active >= 0) { e.preventDefault(); pick(items[active]!.text); }
           else if (e.key === "Escape") setOpen(false);
         }} />
       {open && items.length > 0 && (
