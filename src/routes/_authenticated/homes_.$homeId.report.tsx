@@ -1,3 +1,4 @@
+import { DISCLAIMER } from "@/lib/home.functions";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Download, Printer } from "lucide-react";
@@ -56,6 +57,7 @@ function Report() {
           {e.notes && <div>{e.notes}</div>}
           {e.log_media.map((m) => <div key={m.sha256} className="break-all font-mono text-xs text-muted-foreground">{m.mime} · {m.sha256}</div>)}
         </div>))}
+      <p className="mt-8 text-xs text-muted-foreground">{DISCLAIMER}</p>
     </main>
   );
 }

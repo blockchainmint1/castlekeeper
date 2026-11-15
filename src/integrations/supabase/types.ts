@@ -14,6 +14,44 @@ export type Database = {
   }
   public: {
     Tables: {
+      helper_messages: {
+        Row: {
+          content: string
+          created_at: string
+          home_id: string
+          id: string
+          image_path: string | null
+          role: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          home_id: string
+          id?: string
+          image_path?: string | null
+          role: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          home_id?: string
+          id?: string
+          image_path?: string | null
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "helper_messages_home_id_fkey"
+            columns: ["home_id"]
+            isOneToOne: false
+            referencedRelation: "homes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       hme_links: {
         Row: {
           created_at: string
@@ -34,33 +72,48 @@ export type Database = {
       }
       home_items: {
         Row: {
+          brand: string | null
           category: string
           created_at: string
           details: string | null
           home_id: string
           id: string
           included: boolean
+          manufactured: string | null
+          model: string | null
           name: string
+          serial: string | null
+          specs: string | null
           user_id: string
         }
         Insert: {
+          brand?: string | null
           category: string
           created_at?: string
           details?: string | null
           home_id: string
           id?: string
           included?: boolean
+          manufactured?: string | null
+          model?: string | null
           name: string
+          serial?: string | null
+          specs?: string | null
           user_id?: string
         }
         Update: {
+          brand?: string | null
           category?: string
           created_at?: string
           details?: string | null
           home_id?: string
           id?: string
           included?: boolean
+          manufactured?: string | null
+          model?: string | null
           name?: string
+          serial?: string | null
+          specs?: string | null
           user_id?: string
         }
         Relationships: [

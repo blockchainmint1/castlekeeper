@@ -1,3 +1,4 @@
+import { DISCLAIMER } from "@/lib/home.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Camera, CalendarCheck, Fingerprint, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -63,7 +64,7 @@ function Landing() {
           </div>
         </section>
       </main>
-      <footer className="border-t py-8 text-center text-sm text-muted-foreground">Castle Keeper</footer>
+      <footer className="border-t py-8 text-center text-sm text-muted-foreground"><div>Castle Keeper</div><p className="mx-auto mt-2 max-w-2xl px-6 text-xs">{DISCLAIMER}</p></footer>
     </div>
   );
 }

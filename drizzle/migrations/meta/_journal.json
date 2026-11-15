@@ -15,6 +15,13 @@
       "when": 1794775682231,
       "tag": "0001_hme_sso",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794776749707,
+      "tag": "0002_helper_memory_and_equipment",
+      "breakpoints": true
     }
   ]
 }

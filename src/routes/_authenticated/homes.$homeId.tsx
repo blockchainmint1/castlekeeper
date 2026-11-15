@@ -3,17 +3,19 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, ExternalLink, FileText, Fingerprint, Loader2, Plus, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Camera, ExternalLink, FileText, Fingerprint, Loader2, Plus, ShieldCheck, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { buildPlan, askHelper } from "@/lib/home.functions";
+import { buildPlan } from "@/lib/home.functions";
 import { complianceScore, dueStatus, frequencyLabel } from "@/lib/schedule";
 import { todayISO } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LogDialog, type TaskLite } from "@/components/app/LogDialog";
+import { HelperChat } from "@/components/app/HelperChat";
+import { Disclaimer } from "@/components/app/Disclaimer";
+import { LabelScanDialog, type ItemLite } from "@/components/app/LabelScanDialog";
 
 export const Route = createFileRoute("/_authenticated/homes/$homeId")({
   head: () => ({ meta: [{ title: "Home plan — Castle Keeper" }, { name: "description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:title", content: "Home plan — Castle Keeper" }, { property: "og:description", content: "Upkeep plan, proof log and AI help for this home." }] }),
@@ -30,11 +32,10 @@ function HomePage() {
   const tasks = useQuery({ queryKey: ["tasks", homeId], queryFn: async () => (await supabase.from("tasks").select("*").eq("home_id", homeId).order("next_due")).data ?? [] });
   const entries = useQuery({ queryKey: ["entries", homeId], queryFn: async () => (await supabase.from("log_entries").select("*, log_media(*)").eq("home_id", homeId).order("performed_on", { ascending: false })).data ?? [] });
   const plan = useServerFn(buildPlan);
-  const ask = useServerFn(askHelper);
   const [planning, setPlanning] = useState(false);
   const [logTask, setLogTask] = useState<TaskLite>(null);
   const [logOpen, setLogOpen] = useState(false);
-  const [q, setQ] = useState(""); const [answer, setAnswer] = useState(""); const [asking, setAsking] = useState(false);
+  const [scanItem, setScanItem] = useState<ItemLite | null>(null);
   const [tab, setTab] = useState("parts");
 
   if (!home.data) return <div className="p-10 text-center text-muted-foreground">Loading…</div>;
@@ -52,10 +53,6 @@ function HomePage() {
     try { const r = await plan({ data: { homeId } }); toast.success(`Plan ready: ${r.count} tasks`); qc.invalidateQueries({ queryKey: ["tasks", homeId] }); setTab("plan"); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't build plan"); } finally { setPlanning(false); }
   }
-  async function doAsk(e: React.FormEvent) {
-    e.preventDefault(); setAsking(true); setAnswer("");
-    try { setAnswer((await ask({ data: { homeId, question: q } })).answer); } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't answer"); } finally { setAsking(false); }
-  }
   const stat = (label: string, v: unknown) => v != null && v !== "" ? <div><div className="text-xs uppercase tracking-wide opacity-70">{label}</div><div className="font-display text-2xl">{String(v)}</div></div> : null;
 
   return (
@@ -72,7 +69,7 @@ function HomePage() {
       </section>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask AI</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+          <TabsList><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
 
           <TabsContent value="parts" className="mt-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -85,7 +82,9 @@ function HomePage() {
                   <h3 className="mb-3 text-lg font-semibold">{cat}</h3>
                   <ul className="divide-y">{list!.map((i) => (
                     <li key={i.id} className="flex items-start justify-between gap-4 py-3">
-                      <div className={i.included ? "" : "opacity-50"}><div className="font-medium">{i.name}</div>{i.details && <div className="text-sm text-muted-foreground">{i.details}</div>}</div>
+                      <div className={i.included ? "" : "opacity-50"}><div className="font-medium">{i.name}</div>{i.details && <div className="text-sm text-muted-foreground">{i.details}</div>}
+                        {(i.brand || i.model) && <div className="mt-1 text-xs font-medium text-primary">{[i.brand, i.model].filter(Boolean).join(" ")}{i.serial ? ` · S/N ${i.serial}` : ""}{i.manufactured ? ` · ${i.manufactured}` : ""}</div>}
+                        {i.included && <button type="button" onClick={() => setScanItem(i)} className="mt-1 inline-flex items-center gap-1 text-xs text-primary underline-offset-2 hover:underline"><Camera className="h-3 w-3" />{i.brand || i.model ? "Update label details" : "Snap the label for exact details"}</button>}</div>
                       <Switch checked={i.included} onCheckedChange={(v) => toggle(i.id, v)} aria-label={`Include ${i.name}`} />
                     </li>))}</ul>
                 </div>
@@ -114,6 +113,7 @@ function HomePage() {
                   </div>
                 </div>); })}
             </div>
+            <div className="mt-6"><Disclaimer compact /></div>
           </TabsContent>
 
           <TabsContent value="log" className="mt-6">
@@ -131,13 +131,7 @@ function HomePage() {
             </div>
           </TabsContent>
 
-          <TabsContent value="ask" className="mt-6 max-w-3xl">
-            <form onSubmit={doAsk} className="space-y-3">
-              <Textarea rows={3} value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. My upstairs AC is blowing warm air — what can I check before calling someone?" />
-              <Button disabled={asking || !q.trim()}>{asking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Ask Castle Keeper</Button>
-            </form>
-            {answer && <div className="mt-6 whitespace-pre-wrap rounded-lg border bg-card p-5 text-sm leading-relaxed shadow-card">{answer}</div>}
-          </TabsContent>
+          <TabsContent value="ask" className="mt-6 max-w-3xl"><HelperChat homeId={homeId} /></TabsContent>
 
           <TabsContent value="about" className="mt-6 grid gap-6 md:grid-cols-2">
             <div className="rounded-lg border bg-card p-5 shadow-card"><h3 className="mb-2 font-semibold">Highlights</h3><ul className="list-disc space-y-1 pl-5 text-sm">{f.highlights?.map((h) => <li key={h}>{h}</li>)}</ul>{f.lot && <p className="mt-3 text-sm">Lot: {f.lot}</p>}</div>
@@ -147,6 +141,7 @@ function HomePage() {
           </TabsContent>
         </Tabs>
       </div>
+      <LabelScanDialog item={scanItem} homeId={homeId} onClose={() => setScanItem(null)} />
       <LogDialog open={logOpen} onOpenChange={setLogOpen} homeId={homeId} task={logTask} />
     </main>
   );
