@@ -44,6 +44,54 @@ export type Database = {
         }
         Relationships: []
       }
+      card_purchases: {
+        Row: {
+          created_at: string
+          environment: string
+          error: string | null
+          id: string
+          locked_rate: number
+          paid_out_at: string | null
+          payment_transaction_id: string
+          payout_txid: string | null
+          price_id: string
+          status: string
+          txc: number
+          usd: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          environment?: string
+          error?: string | null
+          id?: string
+          locked_rate: number
+          paid_out_at?: string | null
+          payment_transaction_id: string
+          payout_txid?: string | null
+          price_id: string
+          status?: string
+          txc: number
+          usd: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          environment?: string
+          error?: string | null
+          id?: string
+          locked_rate?: number
+          paid_out_at?: string | null
+          payment_transaction_id?: string
+          payout_txid?: string | null
+          price_id?: string
+          status?: string
+          txc?: number
+          usd?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       credit_ledger: {
         Row: {
           amount_txc: number | null

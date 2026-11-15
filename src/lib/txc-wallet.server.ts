@@ -432,3 +432,69 @@ export async function chargeHomePlans(now = new Date()): Promise<{ charged: numb
   }
   return { charged };
 }
+// ---------- Card purchases: filled from the treasury (seed index 0) ----------
+export const CARD_PACKS: Record<string, number> = { usage_10: 10, usage_25: 25, usage_50: 50 };
+
+/** Record a paid card order, lock the price, and send the amount from the treasury. Idempotent per transaction. */
+export async function recordCardPurchase(p: { userId: string; transactionId: string; priceId: string; environment: string }) {
+  const usd = CARD_PACKS[p.priceId];
+  if (!usd) throw new Error(`Unknown pack ${p.priceId}`);
+  const db = await admin();
+  const { data: existing } = await db.from("card_purchases").select("id").eq("payment_transaction_id", p.transactionId).maybeSingle();
+  if (existing) return;
+  const { usd: rate } = await getLiveTxcPrice();
+  const txc = Number((usd / rate).toFixed(8));
+  const { data: row, error } = await db.from("card_purchases").insert({
+    user_id: p.userId, payment_transaction_id: p.transactionId, price_id: p.priceId, usd, locked_rate: rate, txc, environment: p.environment,
+  }).select("id").single();
+  if (error) return; // duplicate delivery race
+  // Test-mode (preview) checkouts are free test cards — never send real coins for them.
+  if (p.environment !== "live") {
+    await db.from("card_purchases").update({ status: "test_only" }).eq("id", row.id);
+    return;
+  }
+  await payoutPurchase(row.id);
+}
+
+async function payoutPurchase(id: string) {
+  const db = await admin();
+  const { data: pur } = await db.from("card_purchases").select("*").eq("id", id).maybeSingle();
+  if (!pur || pur.status === "paid_out" || pur.environment !== "live") return;
+  try {
+    const w = await ensureWallet(pur.user_id);
+    const from = treasuryAddress();
+    if (w.address === from) throw new Error("Buyer wallet is the treasury");
+    const res = await fetch(`${esplora()}/address/${from}/utxo`);
+    if (!res.ok) throw new Error(`treasury utxo lookup failed [${res.status}]`);
+    const utxos = (await res.json()) as Utxo[];
+    const sendSats = Math.round(Number(pur.txc) * 1e8);
+    const total = utxos.reduce((a, u) => a + u.value, 0);
+    const feeSats = 20_000 + utxos.length * 15_000;
+    const changeSats = total - sendSats - feeSats;
+    if (changeSats < 0) throw new Error("Treasury balance too low for this purchase");
+    const outputs: Record<string, number> = { [w.address]: Number((sendSats / 1e8).toFixed(8)) };
+    if (changeSats >= 10_000) outputs[from] = Number((changeSats / 1e8).toFixed(8));
+    const raw = await rpc<string>("createrawtransaction", [utxos.map((u) => ({ txid: u.txid, vout: u.vout })), outputs]);
+    const signed = await rpc<{ hex: string; complete: boolean }>("signrawtransactionwithkey", [raw, [deriveWif(0)]]);
+    if (!signed.complete) throw new Error("Signing incomplete");
+    const txid = await rpc<string>("sendrawtransaction", [signed.hex]);
+    await db.from("card_purchases").update({ status: "paid_out", payout_txid: txid, error: null, paid_out_at: new Date().toISOString() }).eq("id", id);
+    // Same reference the deposit scanner uses (buyer output is vout 0), so it is never double-counted.
+    await db.from("credit_ledger").insert({
+      user_id: pur.user_id, kind: "purchase", txc: Number(pur.txc), amount_txc: Number(pur.txc), usd_rate: Number(pur.locked_rate),
+      reference: `txc:${txid}:0`, notes: `Card top-up $${pur.usd}`,
+    });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    console.error("card payout", id, msg);
+    await db.from("card_purchases").update({ status: "payout_failed", error: msg }).eq("id", id);
+  }
+}
+
+/** Retry payouts that failed (e.g. treasury was empty or the node was down). Runs every 5 minutes. */
+export async function retryCardPayouts(): Promise<{ attempted: number }> {
+  const db = await admin();
+  const { data } = await db.from("card_purchases").select("id").in("status", ["pending", "payout_failed"]).limit(20);
+  for (const r of data ?? []) await payoutPurchase(r.id);
+  return { attempted: data?.length ?? 0 };
+}

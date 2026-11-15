@@ -13,7 +13,11 @@ export const getMyWallet = createServerFn({ method: "POST" })
     const { data: ledger } = await context.supabase
       .from("credit_ledger").select("id, kind, txc, usd, usd_rate, feature, notes, reference, created_at")
       .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(100);
+    const { data: purchases } = await context.supabase
+      .from("card_purchases").select("id, usd, txc, status, payout_txid, created_at")
+      .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(20);
     return {
+      purchases: (purchases ?? []).map((p) => ({ ...p, usd: Number(p.usd), txc: Number(p.txc) })),
       configured: true as const,
       isAdmin: Boolean(isAdmin),
       address: wallet.address,

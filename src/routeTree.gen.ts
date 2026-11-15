@@ -22,6 +22,7 @@ import { Route as AuthenticatedHomesIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedHomesHomeIdRouteImport } from './routes/_authenticated/homes.$homeId'
 import { Route as AuthenticatedHomesHomeIdReportRouteImport } from './routes/_authenticated/homes_.$homeId.report'
 import { Route as ApiPublicBillingPollRouteImport } from './routes/api/public/billing/poll'
+import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -90,6 +91,12 @@ const ApiPublicBillingPollRoute = ApiPublicBillingPollRouteImport.update({
   path: '/api/public/billing/poll',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPaymentsWebhookRoute =
+  ApiPublicPaymentsWebhookRouteImport.update({
+    id: '/api/public/payments/webhook',
+    path: '/api/public/payments/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -104,6 +111,7 @@ export interface FileRoutesByFullPath {
   '/homes/': typeof AuthenticatedHomesIndexRoute
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
   '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -118,6 +126,7 @@ export interface FileRoutesByTo {
   '/homes': typeof AuthenticatedHomesIndexRoute
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
   '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -134,6 +143,7 @@ export interface FileRoutesById {
   '/_authenticated/homes/': typeof AuthenticatedHomesIndexRoute
   '/_authenticated/homes_/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
   '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
+  '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -150,6 +160,7 @@ export interface FileRouteTypes {
     | '/homes/'
     | '/homes/$homeId/report'
     | '/api/public/billing/poll'
+    | '/api/public/payments/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -164,6 +175,7 @@ export interface FileRouteTypes {
     | '/homes'
     | '/homes/$homeId/report'
     | '/api/public/billing/poll'
+    | '/api/public/payments/webhook'
   id:
     | '__root__'
     | '/'
@@ -179,6 +191,7 @@ export interface FileRouteTypes {
     | '/_authenticated/homes/'
     | '/_authenticated/homes_/$homeId/report'
     | '/api/public/billing/poll'
+    | '/api/public/payments/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -190,6 +203,7 @@ export interface RootRouteChildren {
   SsoRoute: typeof SsoRoute
   TermsRoute: typeof TermsRoute
   ApiPublicBillingPollRoute: typeof ApiPublicBillingPollRoute
+  ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -285,6 +299,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBillingPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/payments/webhook': {
+      id: '/api/public/payments/webhook'
+      path: '/api/public/payments/webhook'
+      fullPath: '/api/public/payments/webhook'
+      preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -317,6 +338,7 @@ const rootRouteChildren: RootRouteChildren = {
   SsoRoute: SsoRoute,
   TermsRoute: TermsRoute,
   ApiPublicBillingPollRoute: ApiPublicBillingPollRoute,
+  ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

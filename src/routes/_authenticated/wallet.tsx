@@ -6,6 +6,10 @@ import { toast } from "sonner";
 import { Coins, Copy, CreditCard } from "lucide-react";
 import { getMyWallet } from "@/lib/billing.functions";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { UsageCheckout } from "@/components/app/UsageCheckout";
+import { PaymentTestModeBanner } from "@/components/app/PaymentTestModeBanner";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
   head: () => ({ meta: [
@@ -20,11 +24,14 @@ export const Route = createFileRoute("/_authenticated/wallet")({
 
 const LABEL: Record<string, string> = { deposit: "TXC deposit", grant: "Welcome TXC", purchase: "Card top-up" };
 const FEATURE: Record<string, string> = { address_survey: "Castle survey", build_plan: "Upkeep plan", helper: "Asked the Keeper", helper_photo: "Photo help", label_scan: "Label scan", home_plan: "Monthly home plan" };
-const PACKS = [10, 25, 50];
+const PACKS = [{ id: "usage_10", usd: 10 }, { id: "usage_25", usd: 25 }, { id: "usage_50", usd: 50 }] as const;
+type PackId = (typeof PACKS)[number]["id"];
+const STATUS: Record<string, string> = { pending: "Processing", paid_out: "Added to your coffers", payout_failed: "Processing — retrying shortly", test_only: "Test purchase (no coins sent)" };
 
 function WalletPage() {
   const fetchWallet = useServerFn(getMyWallet);
   const { data, isLoading, error } = useQuery({ queryKey: ["my-wallet"], queryFn: () => fetchWallet() });
+  const [buying, setBuying] = useState<PackId | null>(null);
   const fmt = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 4 });
 
   return (
@@ -60,8 +67,22 @@ function WalletPage() {
 
           <section className="rounded-lg border bg-card p-6 shadow-card">
             <h2 className="flex items-center gap-2 text-xl font-semibold"><CreditCard className="h-5 w-5 text-accent" /> Top up with a card</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Buy a pack and we'll add TXC at the market price. Coming soon.</p>
-            <div className="mt-4 grid grid-cols-3 gap-3">{PACKS.map((p) => <Button key={p} variant="outline" size="lg" disabled>${p}</Button>)}</div>
+            <PaymentTestModeBanner />
+            <p className="mt-1 text-sm text-muted-foreground">Buy a credits pack and we'll send the same value in TXC, at the market price when you pay, straight into your personal address.</p>
+            <div className="mt-4 grid grid-cols-3 gap-3">{PACKS.map((p) => <Button key={p.id} variant="outline" size="lg" onClick={() => setBuying(p.id)}>${p.usd}</Button>)}</div>
+            {data.purchases.length > 0 && (
+              <ul className="mt-4 space-y-1 text-sm">{data.purchases.map((p) => (
+                <li key={p.id} className="flex justify-between gap-3 border-t pt-1">
+                  <span className="text-muted-foreground">{new Date(p.created_at).toLocaleString()} · ${p.usd} → {fmt(p.txc)} TXC</span>
+                  <span>{STATUS[p.status] ?? p.status}{p.payout_txid && <> · <a className="underline" href={`https://mempool.texitcoin.org/tx/${p.payout_txid}`} target="_blank" rel="noreferrer">view</a></>}</span>
+                </li>))}</ul>)}
+            <p className="mt-3 text-xs text-muted-foreground">Card payments are processed securely by Stripe.</p>
+            <Dialog open={buying !== null} onOpenChange={(o) => { if (!o) setBuying(null); }}>
+              <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
+                <DialogHeader><DialogTitle>Castle Keeper credits</DialogTitle></DialogHeader>
+                {buying && <UsageCheckout key={buying} priceId={buying} />}
+              </DialogContent>
+            </Dialog>
           </section>
 
           <section className="rounded-lg border bg-card p-6 shadow-card">
