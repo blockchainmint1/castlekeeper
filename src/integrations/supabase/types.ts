@@ -92,6 +92,63 @@ export type Database = {
         }
         Relationships: []
       }
+      ff_seals: {
+        Row: {
+          anchored_at: string | null
+          cid: string | null
+          error: string | null
+          home_id: string
+          media_id: string
+          public_url: string | null
+          record_id: string | null
+          status: string
+          txid: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          anchored_at?: string | null
+          cid?: string | null
+          error?: string | null
+          home_id: string
+          media_id: string
+          public_url?: string | null
+          record_id?: string | null
+          status?: string
+          txid?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          anchored_at?: string | null
+          cid?: string | null
+          error?: string | null
+          home_id?: string
+          media_id?: string
+          public_url?: string | null
+          record_id?: string | null
+          status?: string
+          txid?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ff_seals_home_id_fkey"
+            columns: ["home_id"]
+            isOneToOne: false
+            referencedRelation: "homes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ff_seals_media_id_fkey"
+            columns: ["media_id"]
+            isOneToOne: true
+            referencedRelation: "log_media"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       helper_messages: {
         Row: {
           content: string
@@ -208,6 +265,8 @@ export type Database = {
         Row: {
           address: string
           created_at: string
+          ff_asset_id: string | null
+          ff_public_url: string | null
           id: string
           lease: Json | null
           lease_path: string | null
@@ -218,6 +277,8 @@ export type Database = {
         Insert: {
           address: string
           created_at?: string
+          ff_asset_id?: string | null
+          ff_public_url?: string | null
           id?: string
           lease?: Json | null
           lease_path?: string | null
@@ -228,6 +289,8 @@ export type Database = {
         Update: {
           address?: string
           created_at?: string
+          ff_asset_id?: string | null
+          ff_public_url?: string | null
           id?: string
           lease?: Json | null
           lease_path?: string | null

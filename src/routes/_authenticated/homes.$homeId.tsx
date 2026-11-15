@@ -16,6 +16,7 @@ import { LogDialog, type TaskLite } from "@/components/app/LogDialog";
 import { HelperChat } from "@/components/app/HelperChat";
 import { Disclaimer } from "@/components/app/Disclaimer";
 import { LeasePanel } from "@/components/app/LeasePanel";
+import { FFPanel, SealButton, useSeals } from "@/components/app/FFPanel";
 import { LabelScanDialog, type ItemLite } from "@/components/app/LabelScanDialog";
 
 export const Route = createFileRoute("/_authenticated/homes/$homeId")({
@@ -31,6 +32,7 @@ function HomePage() {
   const home = useQuery({ queryKey: ["home", homeId], queryFn: async () => (await supabase.from("homes").select("*").eq("id", homeId).single()).data });
   const items = useQuery({ queryKey: ["items", homeId], queryFn: async () => (await supabase.from("home_items").select("*").eq("home_id", homeId).order("category")).data ?? [] });
   const tasks = useQuery({ queryKey: ["tasks", homeId], queryFn: async () => (await supabase.from("tasks").select("*").eq("home_id", homeId).order("next_due")).data ?? [] });
+  const seals = useSeals(homeId);
   const entries = useQuery({ queryKey: ["entries", homeId], queryFn: async () => (await supabase.from("log_entries").select("*, log_media(*)").eq("home_id", homeId).order("performed_on", { ascending: false })).data ?? [] });
   const plan = useServerFn(buildPlan);
   const [planning, setPlanning] = useState(false);
@@ -125,6 +127,7 @@ function HomePage() {
           <TabsContent value="log" className="mt-6">
             <div className="mb-4 flex justify-between"><p className="text-muted-foreground">Permanent records with fingerprinted photos and videos.</p>
               <Button onClick={() => { setLogTask(null); setLogOpen(true); }}><Plus className="h-4 w-4" /> Log something</Button></div>
+            <FFPanel homeId={homeId} assetId={home.data.ff_asset_id} publicUrl={home.data.ff_public_url} />
             <div className="grid gap-3">
               {entries.data?.length === 0 && <p className="text-muted-foreground">Nothing logged yet.</p>}
               {entries.data?.map((e) => (
@@ -132,7 +135,7 @@ function HomePage() {
                   <div className="flex justify-between"><span className="font-semibold">{e.title}</span><span className="text-sm text-muted-foreground">{e.performed_on}</span></div>
                   {e.performed_by && <div className="text-sm">By {e.performed_by}</div>}
                   {e.notes && <p className="mt-1 text-sm text-muted-foreground">{e.notes}</p>}
-                  {e.log_media.map((m) => <MediaRow key={m.id} path={m.path} mime={m.mime} sha={m.sha256} />)}
+                  {e.log_media.map((m) => <div key={m.id}><MediaRow path={m.path} mime={m.mime} sha={m.sha256} /><SealButton mediaId={m.id} homeId={homeId} linked={!!home.data?.ff_asset_id} seal={seals.data?.find((x) => x.media_id === m.id)} /></div>)}
                 </div>))}
             </div>
           </TabsContent>
