@@ -29,6 +29,13 @@
       "when": 1794777433948,
       "tag": "0003_txc_billing",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794777850646,
+      "tag": "0004_renter_mode",
+      "breakpoints": true
     }
   ]
 }

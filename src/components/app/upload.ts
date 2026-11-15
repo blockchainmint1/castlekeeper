@@ -12,3 +12,15 @@ export async function uploadHelperPhoto(file: File, kind: "helper" | "labels") {
   if (up.error) throw up.error;
   return path;
 }
+
+/** Upload a lease (PDF or photo) into the owner's private folder. */
+export async function uploadLease(file: File) {
+  if (!(file.type === "application/pdf" || file.type.startsWith("image/"))) throw new Error("Please choose a PDF or photo of your lease.");
+  if (file.size > 20 * 1024 * 1024) throw new Error("Lease file is too large (20 MB max).");
+  const { data: u } = await supabase.auth.getUser();
+  const safe = file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-60);
+  const path = `${u.user!.id}/leases/${crypto.randomUUID()}-${safe}`;
+  const up = await supabase.storage.from("maintenance-media").upload(path, file, { contentType: file.type });
+  if (up.error) throw up.error;
+  return path;
+}

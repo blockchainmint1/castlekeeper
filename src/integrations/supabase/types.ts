@@ -209,6 +209,9 @@ export type Database = {
           address: string
           created_at: string
           id: string
+          lease: Json | null
+          lease_path: string | null
+          occupancy: string
           profile: Json
           user_id: string
         }
@@ -216,6 +219,9 @@ export type Database = {
           address: string
           created_at?: string
           id?: string
+          lease?: Json | null
+          lease_path?: string | null
+          occupancy?: string
           profile?: Json
           user_id?: string
         }
@@ -223,6 +229,9 @@ export type Database = {
           address?: string
           created_at?: string
           id?: string
+          lease?: Json | null
+          lease_path?: string | null
+          occupancy?: string
           profile?: Json
           user_id?: string
         }
@@ -346,6 +355,8 @@ export type Database = {
           id: string
           item_name: string | null
           last_done: string | null
+          lease_clause: string | null
+          lease_required: boolean
           next_due: string
           priority: string
           season: string | null
@@ -363,6 +374,8 @@ export type Database = {
           id?: string
           item_name?: string | null
           last_done?: string | null
+          lease_clause?: string | null
+          lease_required?: boolean
           next_due?: string
           priority?: string
           season?: string | null
@@ -380,6 +393,8 @@ export type Database = {
           id?: string
           item_name?: string | null
           last_done?: string | null
+          lease_clause?: string | null
+          lease_required?: boolean
           next_due?: string
           priority?: string
           season?: string | null

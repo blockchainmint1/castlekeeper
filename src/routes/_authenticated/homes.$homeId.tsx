@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, Camera, ExternalLink, FileText, Fingerprint, Loader2, Plus, ShieldCheck, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LogDialog, type TaskLite } from "@/components/app/LogDialog";
 import { HelperChat } from "@/components/app/HelperChat";
 import { Disclaimer } from "@/components/app/Disclaimer";
+import { LeasePanel } from "@/components/app/LeasePanel";
 import { LabelScanDialog, type ItemLite } from "@/components/app/LabelScanDialog";
 
 export const Route = createFileRoute("/_authenticated/homes/$homeId")({
@@ -37,6 +38,8 @@ function HomePage() {
   const [logOpen, setLogOpen] = useState(false);
   const [scanItem, setScanItem] = useState<ItemLite | null>(null);
   const [tab, setTab] = useState("parts");
+  const needsLease = home.data?.occupancy === "rent" && !home.data?.lease;
+  useEffect(() => { if (needsLease) setTab("lease"); }, [needsLease]);
 
   if (!home.data) return <div className="p-10 text-center text-muted-foreground">Loading…</div>;
   const f = home.data.profile as Facts;
@@ -59,17 +62,18 @@ function HomePage() {
     <main>
       <section className="bg-hero text-primary-foreground">
         <div className="mx-auto max-w-6xl px-6 py-10">
+          {home.data.occupancy === "rent" && <div className="mb-2 text-xs uppercase tracking-widest opacity-80">Rented castle</div>}
           <h1 className="text-3xl font-bold md:text-4xl">{home.data.address}</h1>
           <div className="mt-6 flex flex-wrap gap-8">
             {stat("Built", f.year_built)}{stat("Sq ft", f.sqft?.toLocaleString())}{stat("Beds", f.beds)}{stat("Baths", f.baths)}{stat("Stories", f.stories)}
-            <div><div className="text-xs uppercase tracking-wide opacity-70">Warranty compliance</div><div className="font-display text-2xl">{tasks.data?.length ? `${score}%` : "—"}</div></div>
+            <div><div className="text-xs uppercase tracking-wide opacity-70">{home.data.occupancy === "rent" ? "Lease compliance" : "Warranty compliance"}</div><div className="font-display text-2xl">{tasks.data?.length ? `${score}%` : "—"}</div></div>
           </div>
           {(f.climate || f.soil) && <p className="mt-4 max-w-3xl text-sm opacity-85">{[f.climate, f.soil].filter(Boolean).join(" · ")}</p>}
         </div>
       </section>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+          <TabsList><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
 
           <TabsContent value="parts" className="mt-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -103,9 +107,11 @@ function HomePage() {
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{t.title}</span>
                       {t.warranty_critical && <Badge className="bg-accent text-accent-foreground"><ShieldCheck className="mr-1 h-3 w-3" />Warranty proof</Badge>}
+                      {t.lease_required && <Badge variant="secondary" title={t.lease_clause ?? ""}>Required by lease</Badge>}
                       {!t.diy && <Badge variant="outline">Pro recommended</Badge>}</div>
                     <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
                     <p className="mt-1 text-xs text-muted-foreground">{t.item_name} · {frequencyLabel(t.frequency_months)}{t.season && t.season !== "Any" ? ` · ${t.season}` : ""}{t.est_minutes ? ` · ~${t.est_minutes} min` : ""}{t.last_done ? ` · last done ${t.last_done}` : ""}</p>
+                    {t.lease_clause && <p className="mt-1 text-xs italic text-muted-foreground">Lease: {t.lease_clause}</p>}
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`text-sm font-medium ${s === "overdue" ? "text-destructive" : s === "due-soon" ? "text-accent" : "text-muted-foreground"}`}>{s === "overdue" ? "Overdue " : "Due "}{t.next_due}</span>
@@ -131,6 +137,7 @@ function HomePage() {
             </div>
           </TabsContent>
 
+          <TabsContent value="lease" className="mt-6"><LeasePanel homeId={homeId} lease={home.data.lease} /></TabsContent>
           <TabsContent value="ask" className="mt-6 max-w-3xl"><HelperChat homeId={homeId} /></TabsContent>
 
           <TabsContent value="about" className="mt-6 grid gap-6 md:grid-cols-2">

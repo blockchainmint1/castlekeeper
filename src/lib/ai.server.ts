@@ -79,3 +79,18 @@ export async function aiJsonWithImage<T>(text: string, imageDataUrl: string, nam
   await bill(r, b);
   return JSON.parse(textOf(r)) as T;
 }
+
+/** Structured JSON from a document (PDF via input_file, or a photo via input_image). */
+export async function aiJsonWithFile<T>(text: string, file: { dataUrl: string; mime: string; filename: string }, name: string, schema: Record<string, unknown>, instructions?: string, b?: Bill): Promise<T> {
+  const part = file.mime.startsWith("image/")
+    ? { type: "input_image", image_url: file.dataUrl }
+    : { type: "input_file", filename: file.filename, file_data: file.dataUrl };
+  const r = await generateResponse({
+    model: MODEL,
+    instructions,
+    input: [{ role: "user", content: [{ type: "input_text", text }, part] }],
+    text: { format: { type: "json_schema", name, schema, strict: true } },
+  } as unknown as Parameters<typeof generateResponse<typeof MODEL>>[0]);
+  await bill(r, b);
+  return JSON.parse(textOf(r)) as T;
+}
