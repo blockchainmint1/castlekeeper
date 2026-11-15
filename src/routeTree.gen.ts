@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as SsoRouteImport } from './routes/sso'
 import { Route as AuthenticatedHomesIndexRouteImport } from './routes/_authenticated/homes.index'
 import { Route as AuthenticatedHomesHomeIdRouteImport } from './routes/_authenticated/homes.$homeId'
 import { Route as AuthenticatedHomesHomeIdReportRouteImport } from './routes/_authenticated/homes_.$homeId.report'
@@ -28,6 +29,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SsoRoute = SsoRouteImport.update({
+  id: '/sso',
+  path: '/sso',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedHomesIndexRoute = AuthenticatedHomesIndexRouteImport.update({
@@ -51,6 +57,7 @@ const AuthenticatedHomesHomeIdReportRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/sso': typeof SsoRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
   '/homes/': typeof AuthenticatedHomesIndexRoute
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/sso': typeof SsoRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
   '/homes': typeof AuthenticatedHomesIndexRoute
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/auth': typeof AuthRoute
+  '/sso': typeof SsoRoute
   '/_authenticated/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
   '/_authenticated/homes/': typeof AuthenticatedHomesIndexRoute
   '/_authenticated/homes_/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
@@ -74,14 +83,26 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/homes/$homeId' | '/homes/' | '/homes/$homeId/report'
+    | '/'
+    | '/auth'
+    | '/sso'
+    | '/homes/$homeId'
+    | '/homes/'
+    | '/homes/$homeId/report'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/homes/$homeId' | '/homes' | '/homes/$homeId/report'
+  to:
+    | '/'
+    | '/auth'
+    | '/sso'
+    | '/homes/$homeId'
+    | '/homes'
+    | '/homes/$homeId/report'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/sso'
     | '/_authenticated/homes/$homeId'
     | '/_authenticated/homes/'
     | '/_authenticated/homes_/$homeId/report'
@@ -91,6 +112,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
+  SsoRoute: typeof SsoRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -114,6 +136,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sso': {
+      id: '/sso'
+      path: '/sso'
+      fullPath: '/sso'
+      preLoaderRoute: typeof SsoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/homes/': {
@@ -160,6 +189,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
+  SsoRoute: SsoRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

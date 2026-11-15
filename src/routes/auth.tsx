@@ -45,7 +45,13 @@ function AuthPage() {
       <div className="w-full max-w-sm rounded-lg border bg-card p-8 shadow-card">
         <Brand />
         <h1 className="mt-6 text-2xl font-bold">{mode === "in" ? "Welcome back" : "Create your account"}</h1>
-        <button type="button" onClick={google} className="mt-6 flex h-10 w-full items-center justify-center gap-[10px] rounded-md border border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium text-[#1F1F1F]"><G /> Continue with Google</button>
+        <Button type="button" className="mt-6 w-full" onClick={() => {
+          let prompt = "";
+          try { if (localStorage.getItem("hm-signed-out")) prompt = "&prompt=login"; } catch { /* ignore */ }
+          window.location.href = `https://honest.money/sso-login?return_to=${encodeURIComponent(window.location.origin + "/sso")}${prompt}`;
+        }}>Sign in with honest.money</Button>
+        <p className="mt-2 text-center text-xs text-muted-foreground">One HME account for Castle Keeper, File Fingerprint and your HME Wallet.</p>
+        <button type="button" onClick={google} className="mt-4 flex h-10 w-full items-center justify-center gap-[10px] rounded-md border border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium text-[#1F1F1F]"><G /> Continue with Google</button>
         <div className="my-5 text-center text-xs text-muted-foreground">or with email</div>
         <form onSubmit={submit} className="space-y-4">
           <div><Label htmlFor="email">Email</Label><Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>

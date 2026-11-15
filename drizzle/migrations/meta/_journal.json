@@ -8,6 +8,13 @@
       "when": 1794775149673,
       "tag": "0000_home_maintenance_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794775682231,
+      "tag": "0001_hme_sso",
+      "breakpoints": true
     }
   ]
 }

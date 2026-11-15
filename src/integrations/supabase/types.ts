@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      hme_links: {
+        Row: {
+          created_at: string
+          miner_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          miner_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          miner_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       home_items: {
         Row: {
           category: string
@@ -170,6 +188,21 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      sso_nonces: {
+        Row: {
+          nonce: string
+          used_at: string
+        }
+        Insert: {
+          nonce: string
+          used_at?: string
+        }
+        Update: {
+          nonce?: string
+          used_at?: string
+        }
+        Relationships: []
       }
       tasks: {
         Row: {

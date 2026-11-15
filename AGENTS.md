@@ -35,3 +35,4 @@ use the editor.
 - Schedule/compliance rules are pure functions in src/lib/schedule.ts with tests in src/test/schedule.test.ts.
 - Files are SHA-256 fingerprinted (src/lib/fingerprint.ts) to match File Fingerprint's hashing so records can later be anchored there.
 - Member pages live under the client-only `_authenticated` layout (ssr: false) because the session is in browser storage.
+- honest.money (HME) SSO reuses File Fingerprint's handshake: HMAC-SHA256 ticket verified in src/lib/honest-sso.functions.ts with HME_ECOSYSTEM + HME_SITE_CODE, single-use nonces in sso_nonces, permanent member id in hme_links (service-role only), so one HME account works across the ecosystem.
