@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS billing_settings_read ON public.billing_settings;
+CREATE POLICY billing_settings_admin_read ON public.billing_settings FOR SELECT TO authenticated USING (public.has_role(auth.uid(), 'admin'::app_role));

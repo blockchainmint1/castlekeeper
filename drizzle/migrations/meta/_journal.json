@@ -43,6 +43,13 @@
       "when": 1794778207044,
       "tag": "0005_file_fingerprint_seals",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1794782374809,
+      "tag": "0006_billing_settings_admin_read",
+      "breakpoints": true
     }
   ]
 }
