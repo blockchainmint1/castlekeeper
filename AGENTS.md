@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Castle Keeper rules
+- Maintenance proof (log_entries, log_media, storage objects) is append-only: no update/delete grants or policies, so records stay trustworthy for warranty companies.
+- AI calls live in src/lib/ai.server.ts and are only invoked from requireSupabaseAuth server functions in src/lib/home.functions.ts; the address lookup is a two-step web-search research call then strict json_schema structuring.
+- Schedule/compliance rules are pure functions in src/lib/schedule.ts with tests in src/test/schedule.test.ts.
+- Files are SHA-256 fingerprinted (src/lib/fingerprint.ts) to match File Fingerprint's hashing so records can later be anchored there.
+- Member pages live under the client-only `_authenticated` layout (ssr: false) because the session is in browser storage.

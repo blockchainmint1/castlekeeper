@@ -1,0 +1,163 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { toast } from "sonner";
+import { AlertTriangle, CheckCircle2, ExternalLink, FileText, Fingerprint, Loader2, Plus, ShieldCheck, Sparkles } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { buildPlan, askHelper } from "@/lib/home.functions";
+import { complianceScore, dueStatus, frequencyLabel } from "@/lib/schedule";
+import { todayISO } from "@/lib/dates";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { LogDialog, type TaskLite } from "@/components/app/LogDialog";
+
+export const Route = createFileRoute("/_authenticated/homes/$homeId")({
+  head: () => ({ meta: [{ title: "Home plan — Castle Keeper" }, { name: "description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:title", content: "Home plan — Castle Keeper" }, { property: "og:description", content: "Upkeep plan, proof log and AI help for this home." }] }),
+  component: HomePage,
+});
+
+type Facts = { year_built?: number | null; sqft?: number | null; beds?: number | null; baths?: number | null; stories?: number | null; lot?: string; climate?: string; soil?: string; highlights?: string[]; risks?: string[]; sources?: { title: string; url: string }[] };
+
+function HomePage() {
+  const { homeId } = Route.useParams();
+  const qc = useQueryClient();
+  const home = useQuery({ queryKey: ["home", homeId], queryFn: async () => (await supabase.from("homes").select("*").eq("id", homeId).single()).data });
+  const items = useQuery({ queryKey: ["items", homeId], queryFn: async () => (await supabase.from("home_items").select("*").eq("home_id", homeId).order("category")).data ?? [] });
+  const tasks = useQuery({ queryKey: ["tasks", homeId], queryFn: async () => (await supabase.from("tasks").select("*").eq("home_id", homeId).order("next_due")).data ?? [] });
+  const entries = useQuery({ queryKey: ["entries", homeId], queryFn: async () => (await supabase.from("log_entries").select("*, log_media(*)").eq("home_id", homeId).order("performed_on", { ascending: false })).data ?? [] });
+  const plan = useServerFn(buildPlan);
+  const ask = useServerFn(askHelper);
+  const [planning, setPlanning] = useState(false);
+  const [logTask, setLogTask] = useState<TaskLite>(null);
+  const [logOpen, setLogOpen] = useState(false);
+  const [q, setQ] = useState(""); const [answer, setAnswer] = useState(""); const [asking, setAsking] = useState(false);
+  const [tab, setTab] = useState("parts");
+
+  if (!home.data) return <div className="p-10 text-center text-muted-foreground">Loading…</div>;
+  const f = home.data.profile as Facts;
+  const today = todayISO();
+  const score = complianceScore(tasks.data ?? [], today);
+  const grouped = Object.entries((items.data ?? []).reduce<Record<string, typeof items.data>>((a, i) => { (a[i.category] ??= []).push(i); return a; }, {}));
+
+  async function toggle(id: string, included: boolean) {
+    await supabase.from("home_items").update({ included }).eq("id", id);
+    qc.invalidateQueries({ queryKey: ["items", homeId] });
+  }
+  async function makePlan() {
+    setPlanning(true);
+    try { const r = await plan({ data: { homeId } }); toast.success(`Plan ready: ${r.count} tasks`); qc.invalidateQueries({ queryKey: ["tasks", homeId] }); setTab("plan"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't build plan"); } finally { setPlanning(false); }
+  }
+  async function doAsk(e: React.FormEvent) {
+    e.preventDefault(); setAsking(true); setAnswer("");
+    try { setAnswer((await ask({ data: { homeId, question: q } })).answer); } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't answer"); } finally { setAsking(false); }
+  }
+  const stat = (label: string, v: unknown) => v != null && v !== "" ? <div><div className="text-xs uppercase tracking-wide opacity-70">{label}</div><div className="font-display text-2xl">{String(v)}</div></div> : null;
+
+  return (
+    <main>
+      <section className="bg-hero text-primary-foreground">
+        <div className="mx-auto max-w-6xl px-6 py-10">
+          <h1 className="text-3xl font-bold md:text-4xl">{home.data.address}</h1>
+          <div className="mt-6 flex flex-wrap gap-8">
+            {stat("Built", f.year_built)}{stat("Sq ft", f.sqft?.toLocaleString())}{stat("Beds", f.beds)}{stat("Baths", f.baths)}{stat("Stories", f.stories)}
+            <div><div className="text-xs uppercase tracking-wide opacity-70">Warranty compliance</div><div className="font-display text-2xl">{tasks.data?.length ? `${score}%` : "—"}</div></div>
+          </div>
+          {(f.climate || f.soil) && <p className="mt-4 max-w-3xl text-sm opacity-85">{[f.climate, f.soil].filter(Boolean).join(" · ")}</p>}
+        </div>
+      </section>
+      <div className="mx-auto max-w-6xl px-6 py-8">
+        <Tabs value={tab} onValueChange={setTab}>
+          <TabsList><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask AI</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+
+          <TabsContent value="parts" className="mt-6">
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+              <p className="text-muted-foreground">Turn off anything your home doesn't have, then build your plan.</p>
+              <Button onClick={makePlan} disabled={planning}>{planning ? <><Loader2 className="h-4 w-4 animate-spin" /> Building plan…</> : <><Sparkles className="h-4 w-4" /> {tasks.data?.length ? "Rebuild plan" : "Build my plan"}</>}</Button>
+            </div>
+            <div className="grid gap-6 md:grid-cols-2">
+              {grouped.map(([cat, list]) => (
+                <div key={cat} className="rounded-lg border bg-card p-5 shadow-card">
+                  <h3 className="mb-3 text-lg font-semibold">{cat}</h3>
+                  <ul className="divide-y">{list!.map((i) => (
+                    <li key={i.id} className="flex items-start justify-between gap-4 py-3">
+                      <div className={i.included ? "" : "opacity-50"}><div className="font-medium">{i.name}</div>{i.details && <div className="text-sm text-muted-foreground">{i.details}</div>}</div>
+                      <Switch checked={i.included} onCheckedChange={(v) => toggle(i.id, v)} aria-label={`Include ${i.name}`} />
+                    </li>))}</ul>
+                </div>
+              ))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="plan" className="mt-6">
+            <div className="mb-4 flex flex-wrap justify-between gap-3">
+              <p className="text-muted-foreground">{tasks.data?.length ? `${tasks.data.length} tasks, soonest first.` : "No plan yet — build one from the Parts tab."}</p>
+              <Button asChild variant="outline"><Link to="/homes/$homeId/report" params={{ homeId }}><FileText className="h-4 w-4" /> Warranty proof report</Link></Button>
+            </div>
+            <div className="grid gap-3">
+              {tasks.data?.map((t) => { const s = dueStatus(t.next_due, today); return (
+                <div key={t.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card sm:flex-row sm:items-center">
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{t.title}</span>
+                      {t.warranty_critical && <Badge className="bg-accent text-accent-foreground"><ShieldCheck className="mr-1 h-3 w-3" />Warranty proof</Badge>}
+                      {!t.diy && <Badge variant="outline">Pro recommended</Badge>}</div>
+                    <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{t.item_name} · {frequencyLabel(t.frequency_months)}{t.season && t.season !== "Any" ? ` · ${t.season}` : ""}{t.est_minutes ? ` · ~${t.est_minutes} min` : ""}{t.last_done ? ` · last done ${t.last_done}` : ""}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className={`text-sm font-medium ${s === "overdue" ? "text-destructive" : s === "due-soon" ? "text-accent" : "text-muted-foreground"}`}>{s === "overdue" ? "Overdue " : "Due "}{t.next_due}</span>
+                    <Button size="sm" onClick={() => { setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }}><CheckCircle2 className="h-4 w-4" /> Done</Button>
+                  </div>
+                </div>); })}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="log" className="mt-6">
+            <div className="mb-4 flex justify-between"><p className="text-muted-foreground">Permanent records with fingerprinted photos and videos.</p>
+              <Button onClick={() => { setLogTask(null); setLogOpen(true); }}><Plus className="h-4 w-4" /> Log something</Button></div>
+            <div className="grid gap-3">
+              {entries.data?.length === 0 && <p className="text-muted-foreground">Nothing logged yet.</p>}
+              {entries.data?.map((e) => (
+                <div key={e.id} className="rounded-lg border bg-card p-4 shadow-card">
+                  <div className="flex justify-between"><span className="font-semibold">{e.title}</span><span className="text-sm text-muted-foreground">{e.performed_on}</span></div>
+                  {e.performed_by && <div className="text-sm">By {e.performed_by}</div>}
+                  {e.notes && <p className="mt-1 text-sm text-muted-foreground">{e.notes}</p>}
+                  {e.log_media.map((m) => <MediaRow key={m.id} path={m.path} mime={m.mime} sha={m.sha256} />)}
+                </div>))}
+            </div>
+          </TabsContent>
+
+          <TabsContent value="ask" className="mt-6 max-w-3xl">
+            <form onSubmit={doAsk} className="space-y-3">
+              <Textarea rows={3} value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. My upstairs AC is blowing warm air — what can I check before calling someone?" />
+              <Button disabled={asking || !q.trim()}>{asking ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />} Ask Castle Keeper</Button>
+            </form>
+            {answer && <div className="mt-6 whitespace-pre-wrap rounded-lg border bg-card p-5 text-sm leading-relaxed shadow-card">{answer}</div>}
+          </TabsContent>
+
+          <TabsContent value="about" className="mt-6 grid gap-6 md:grid-cols-2">
+            <div className="rounded-lg border bg-card p-5 shadow-card"><h3 className="mb-2 font-semibold">Highlights</h3><ul className="list-disc space-y-1 pl-5 text-sm">{f.highlights?.map((h) => <li key={h}>{h}</li>)}</ul>{f.lot && <p className="mt-3 text-sm">Lot: {f.lot}</p>}</div>
+            <div className="rounded-lg border bg-card p-5 shadow-card"><h3 className="mb-2 flex items-center gap-2 font-semibold"><AlertTriangle className="h-4 w-4 text-accent" /> Local risks</h3><ul className="list-disc space-y-1 pl-5 text-sm">{f.risks?.map((h) => <li key={h}>{h}</li>)}</ul></div>
+            <div className="rounded-lg border bg-card p-5 shadow-card md:col-span-2"><h3 className="mb-2 font-semibold">Sources</h3><p className="mb-2 text-xs text-muted-foreground">Looked up automatically from public listings — double-check anything important.</p>
+              <ul className="space-y-1 text-sm">{f.sources?.map((s) => <li key={s.url}><a className="inline-flex items-center gap-1 text-primary underline" href={s.url} target="_blank" rel="noreferrer">{s.title} <ExternalLink className="h-3 w-3" /></a></li>)}</ul></div>
+          </TabsContent>
+        </Tabs>
+      </div>
+      <LogDialog open={logOpen} onOpenChange={setLogOpen} homeId={homeId} task={logTask} />
+    </main>
+  );
+}
+
+function MediaRow({ path, mime, sha }: { path: string; mime: string; sha: string }) {
+  const url = useQuery({ queryKey: ["signed", path], staleTime: 50 * 60_000, queryFn: async () => (await supabase.storage.from("maintenance-media").createSignedUrl(path, 3600)).data?.signedUrl });
+  return (
+    <div className="mt-3 flex items-center gap-3">
+      {url.data && (mime.startsWith("video") ? <video src={url.data} controls className="h-24 rounded" /> : <a href={url.data} target="_blank" rel="noreferrer"><img src={url.data} alt="Maintenance proof" className="h-24 w-24 rounded object-cover" /></a>)}
+      <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"><Fingerprint className="h-3 w-3 shrink-0" /><span className="truncate font-mono">{sha}</span></div>
+    </div>
+  );
+}

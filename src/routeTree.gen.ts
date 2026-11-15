@@ -10,33 +10,87 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedHomesIndexRouteImport } from './routes/_authenticated/homes.index'
+import { Route as AuthenticatedHomesHomeIdRouteImport } from './routes/_authenticated/homes.$homeId'
+import { Route as AuthenticatedHomesHomeIdReportRouteImport } from './routes/_authenticated/homes_.$homeId.report'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedHomesIndexRoute = AuthenticatedHomesIndexRouteImport.update({
+  id: '/homes/',
+  path: '/homes/',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedHomesHomeIdRoute =
+  AuthenticatedHomesHomeIdRouteImport.update({
+    id: '/homes/$homeId',
+    path: '/homes/$homeId',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedHomesHomeIdReportRoute =
+  AuthenticatedHomesHomeIdReportRouteImport.update({
+    id: '/homes_/$homeId/report',
+    path: '/homes/$homeId/report',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
+  '/homes/': typeof AuthenticatedHomesIndexRoute
+  '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
+  '/homes': typeof AuthenticatedHomesIndexRoute
+  '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
+  '/_authenticated/homes/': typeof AuthenticatedHomesIndexRoute
+  '/_authenticated/homes_/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    '/' | '/auth' | '/homes/$homeId' | '/homes/' | '/homes/$homeId/report'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/auth' | '/homes/$homeId' | '/homes' | '/homes/$homeId/report'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/homes/$homeId'
+    | '/_authenticated/homes/'
+    | '/_authenticated/homes_/$homeId/report'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  AuthRoute: typeof AuthRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +102,64 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/homes/': {
+      id: '/_authenticated/homes/'
+      path: '/homes'
+      fullPath: '/homes/'
+      preLoaderRoute: typeof AuthenticatedHomesIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/homes/$homeId': {
+      id: '/_authenticated/homes/$homeId'
+      path: '/homes/$homeId'
+      fullPath: '/homes/$homeId'
+      preLoaderRoute: typeof AuthenticatedHomesHomeIdRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/homes_/$homeId/report': {
+      id: '/_authenticated/homes_/$homeId/report'
+      path: '/homes/$homeId/report'
+      fullPath: '/homes/$homeId/report'
+      preLoaderRoute: typeof AuthenticatedHomesHomeIdReportRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedHomesHomeIdRoute: typeof AuthenticatedHomesHomeIdRoute
+  AuthenticatedHomesIndexRoute: typeof AuthenticatedHomesIndexRoute
+  AuthenticatedHomesHomeIdReportRoute: typeof AuthenticatedHomesHomeIdReportRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedHomesHomeIdRoute: AuthenticatedHomesHomeIdRoute,
+  AuthenticatedHomesIndexRoute: AuthenticatedHomesIndexRoute,
+  AuthenticatedHomesHomeIdReportRoute: AuthenticatedHomesHomeIdReportRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  AuthRoute: AuthRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
