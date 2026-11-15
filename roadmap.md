@@ -8,4 +8,4 @@
 - [x] Competitor research + advantages summary
 - [x] Auditor file
 - [ ] Later: send fingerprints to File Fingerprint (IPFS/blockchain) — needs integration agreement
-- [ ] HME SSO live — waiting on per-site key + site code from honest.money
+- [x] HME SSO keys saved; needs honest.money to allow our /sso return address
