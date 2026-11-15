@@ -14,6 +14,84 @@ export type Database = {
   }
   public: {
     Tables: {
+      billing_settings: {
+        Row: {
+          free_txc: number
+          home_month_usd: number
+          id: number
+          low_balance_txc: number
+          markup: number
+          txc_usd_rate: number
+          updated_at: string
+        }
+        Insert: {
+          free_txc?: number
+          home_month_usd?: number
+          id?: number
+          low_balance_txc?: number
+          markup?: number
+          txc_usd_rate?: number
+          updated_at?: string
+        }
+        Update: {
+          free_txc?: number
+          home_month_usd?: number
+          id?: number
+          low_balance_txc?: number
+          markup?: number
+          txc_usd_rate?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      credit_ledger: {
+        Row: {
+          amount_txc: number | null
+          created_at: string
+          feature: string | null
+          home_id: string | null
+          id: string
+          kind: string
+          notes: string | null
+          period: string | null
+          reference: string | null
+          txc: number
+          usd: number | null
+          usd_rate: number | null
+          user_id: string
+        }
+        Insert: {
+          amount_txc?: number | null
+          created_at?: string
+          feature?: string | null
+          home_id?: string | null
+          id?: string
+          kind: string
+          notes?: string | null
+          period?: string | null
+          reference?: string | null
+          txc: number
+          usd?: number | null
+          usd_rate?: number | null
+          user_id: string
+        }
+        Update: {
+          amount_txc?: number | null
+          created_at?: string
+          feature?: string | null
+          home_id?: string | null
+          id?: string
+          kind?: string
+          notes?: string | null
+          period?: string | null
+          reference?: string | null
+          txc?: number
+          usd?: number | null
+          usd_rate?: number | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       helper_messages: {
         Row: {
           content: string
@@ -319,15 +397,88 @@ export type Database = {
           },
         ]
       }
+      txc_sweeps: {
+        Row: {
+          amount_txc: number
+          created_at: string
+          error: string | null
+          id: string
+          inputs: number
+          txid: string | null
+        }
+        Insert: {
+          amount_txc?: number
+          created_at?: string
+          error?: string | null
+          id?: string
+          inputs?: number
+          txid?: string | null
+        }
+        Update: {
+          amount_txc?: number
+          created_at?: string
+          error?: string | null
+          id?: string
+          inputs?: number
+          txid?: string | null
+        }
+        Relationships: []
+      }
+      txc_wallets: {
+        Row: {
+          address: string
+          created_at: string
+          derivation_index: number
+          user_id: string
+        }
+        Insert: {
+          address: string
+          created_at?: string
+          derivation_index: number
+          user_id: string
+        }
+        Update: {
+          address?: string
+          created_at?: string
+          derivation_index?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      next_wallet_index: { Args: never; Returns: number }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -454,6 +605,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const

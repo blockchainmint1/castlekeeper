@@ -1,0 +1,87 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+
+export const getMyWallet = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const w = await import("@/lib/txc-wallet.server");
+    const { data: isAdmin } = await context.supabase.rpc("has_role", { _user_id: context.userId, _role: "admin" });
+    if (!process.env["TXC_SEED"]) return { configured: false as const, isAdmin: Boolean(isAdmin) };
+    const wallet = await w.ensureWallet(context.userId);
+    const [onChain, available, settings, price] = await Promise.all([w.getBalance(context.userId), w.availableBalance(context.userId), w.getSettings(), w.getLiveTxcPrice()]);
+    const { data: ledger } = await context.supabase
+      .from("credit_ledger").select("id, kind, txc, usd, usd_rate, feature, notes, reference, created_at")
+      .eq("user_id", context.userId).order("created_at", { ascending: false }).limit(100);
+    return {
+      configured: true as const,
+      isAdmin: Boolean(isAdmin),
+      address: wallet.address,
+      onChain, available,
+      rate: price.usd, liveRate: price.live,
+      lowBalanceTxc: settings.low_balance_txc,
+      homeMonthUsd: settings.home_month_usd,
+      ledger: (ledger ?? []).map((r) => ({ ...r, txc: Number(r.txc), usd: r.usd == null ? null : Number(r.usd), usd_rate: r.usd_rate == null ? null : Number(r.usd_rate) })),
+    };
+  });
+
+async function assertAdmin(ctx: { supabase: { rpc: (fn: "has_role", a: { _user_id: string; _role: "admin" }) => PromiseLike<{ data: boolean | null }> }; userId: string }) {
+  const { data } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
+  if (!data) throw new Error("Admins only");
+}
+
+export const getBillingAdmin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const w = await import("@/lib/txc-wallet.server");
+    const [{ data: wallets }, { data: ledger }, { data: sweeps }] = await Promise.all([
+      context.supabase.from("txc_wallets").select("user_id, address, derivation_index, created_at").order("derivation_index"),
+      context.supabase.from("credit_ledger").select("user_id, kind, txc, usd").limit(100000),
+      context.supabase.from("txc_sweeps").select("*").order("created_at", { ascending: false }).limit(20),
+    ]);
+    const seedConfigured = Boolean(process.env["TXC_SEED"]);
+    const treasury = seedConfigured ? w.treasuryAddress() : null;
+    const [settings, price, treasuryBalance] = await Promise.all([w.getSettings(), w.getLiveTxcPrice(), treasury ? w.addressBalance(treasury) : null]);
+    const spent = new Map<string, number>();
+    for (const r of ledger ?? []) if (r.kind === "charge") spent.set(r.user_id, (spent.get(r.user_id) ?? 0) - Number(r.txc));
+    return {
+      settings, price, seedConfigured, treasury, treasuryBalance,
+      rpcConfigured: Boolean(process.env["TXC_RPC_URL"] && process.env["TXC_RPC_USER"] && process.env["TXC_RPC_PASS"]),
+      sweeps: sweeps ?? [],
+      wallets: (wallets ?? []).map((x) => ({ ...x, spentTxc: spent.get(x.user_id) ?? 0 })),
+    };
+  });
+
+export const updateBillingSettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    markup: z.number().positive().max(100),
+    txc_usd_rate: z.number().positive(),
+    free_txc: z.number().min(0).max(1000),
+    low_balance_txc: z.number().min(0),
+    home_month_usd: z.number().min(0).max(1000),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context);
+    const { error } = await context.supabase.from("billing_settings").update({ ...data, updated_at: new Date().toISOString() }).eq("id", 1);
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const runSweep = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    return (await import("@/lib/txc-wallet.server")).sweepToTreasury();
+  });
+
+export const scanNow = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const w = await import("@/lib/txc-wallet.server");
+    const scan = await w.scanDeposits();
+    const plans = await w.chargeHomePlans();
+    return { ...scan, plans: plans.charged, settle: await w.settleCharges() };
+  });

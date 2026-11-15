@@ -47,15 +47,18 @@ export const analyzeAddress = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { aiText, aiJson } = await import("@/lib/ai.server");
+    await (await import("@/lib/txc-wallet.server")).assertCanUseAi(context.userId);
+    const bill = { userId: context.userId, feature: "address_survey" };
     const research = await aiText(
       `Research the residential property at "${data.address}". Find from public listings/records: year built, square footage, beds, baths, stories, lot size, roof type/age, foundation type, HVAC (number of units, fuel), water heater, pool/spa, septic vs sewer, well vs city water, sprinklers, garage, outbuildings, solar, fireplace. Also the local climate, soil (e.g. expansive clay), and regional hazards (hail, freeze, termites, hurricanes). Cite sources with URLs. Say clearly when something is unknown.`,
-      { webSearch: true },
+      { webSearch: true, bill },
     );
     const profile = await aiJson<Profile>(
       `Address: ${data.address}\n\nResearch notes:\n${research}\n\nBuild a home profile. "items" is the list of maintainable systems/parts this home likely has (HVAC, roof, foundation, plumbing, water heater, electrical, appliances, pool, exterior, landscaping/irrigation, safety devices, etc.), 15-30 items, categories like "Heating & Cooling", "Plumbing", "Structure", "Exterior", "Appliances", "Outdoor", "Safety", "Electrical". Set included=true when the research confirms or it is near-certain; false when uncertain. In "details" say what is known (e.g. "2 units, likely 10+ years old"). Use null for unknown numbers. Only include source URLs that appear in the research notes.`,
       "home_profile",
       profileSchema,
       "You are a licensed home inspector and maintenance planner. Be factual and conservative.",
+      bill,
     );
     const { data: home, error } = await context.supabase
       .from("homes")
@@ -95,6 +98,7 @@ export const buildPlan = createServerFn({ method: "POST" })
   .inputValidator((d: { homeId: string }) => ({ homeId: String(d.homeId) }))
   .handler(async ({ data, context }) => {
     const { aiJson } = await import("@/lib/ai.server");
+    await (await import("@/lib/txc-wallet.server")).assertCanUseAi(context.userId);
     const sb = context.supabase;
     const { data: home, error } = await sb.from("homes").select("address, profile").eq("id", data.homeId).single();
     if (error || !home) throw new Error("Home not found");
@@ -106,6 +110,7 @@ export const buildPlan = createServerFn({ method: "POST" })
       "maintenance_plan",
       planSchema,
       "You are a home maintenance planner writing for an ordinary homeowner. Clear, short task descriptions with the how-to in 1-3 sentences.",
+      { userId: context.userId, feature: "build_plan", homeId: data.homeId },
     );
     await sb.from("tasks").delete().eq("home_id", data.homeId).is("last_done", null);
     const rows = plan.tasks.slice(0, 80).map(({ first_due_in_days, ...t }) => ({
@@ -155,6 +160,7 @@ export const askHelper = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { aiConversation } = await import("@/lib/ai.server");
+    await (await import("@/lib/txc-wallet.server")).assertCanUseAi(context.userId);
     const sb = context.supabase;
     const { data: home } = await sb.from("homes").select("address, profile").eq("id", data.homeId).single();
     if (!home) throw new Error("Home not found");
@@ -171,7 +177,7 @@ export const askHelper = createServerFn({ method: "POST" })
     const history = (past ?? []).reverse().map((m) => ({ role: m.role as "user" | "assistant", text: m.image_path ? `[Homeowner attached a photo with this message; you saw and described it in your reply.]\n${m.content}` : m.content }));
     const answer = await aiConversation(
       [{ role: "user", text: context0 }, { role: "assistant", text: "Noted. The castle file is in hand." }, ...history, { role: "user", text: data.question, imageDataUrl: img }],
-      { instructions: PERSONA, webSearch: !img },
+      { instructions: PERSONA, webSearch: !img, bill: { userId: context.userId, feature: img ? "helper_photo" : "helper", homeId: data.homeId } },
     );
     const { error: e2 } = await sb.from("helper_messages").insert({ home_id: data.homeId, user_id: context.userId, role: "assistant", content: answer });
     if (e2) throw new Error(e2.message);
@@ -200,6 +206,7 @@ export const scanLabel = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const { aiJsonWithImage } = await import("@/lib/ai.server");
+    await (await import("@/lib/txc-wallet.server")).assertCanUseAi(context.userId);
     const sb = context.supabase;
     const { data: item } = await sb.from("home_items").select("id,name,details").eq("id", data.itemId).single();
     if (!item) throw new Error("Part not found");
@@ -208,6 +215,7 @@ export const scanLabel = createServerFn({ method: "POST" })
       `This is a photo of the rating/data label (or the unit itself) for the homeowner's "${item.name}" (${item.details ?? ""}). Read only what is actually printed. Extract brand, model number, serial number exactly as printed. "manufactured": the manufacture date/year if printed, or decoded from the serial number ONLY if the brand's serial date code is well-known (say "decoded from serial" in notes). "specs": the useful specs in one line (e.g. "3-ton, R-410A, 40 gal, natural gas, 240V 30A, filter 20x25x1"). Use null for anything not legible. readable=false if this isn't a legible label. "notes": one short dry-British-butler remark plus anything useful (age, refrigerant phase-out, recall worth checking). "questions": up to 3 short questions to the homeowner only if needed to fill gaps (e.g. "Is there a second label inside the panel door?"), else empty.`,
       img, "equipment_label", labelSchema,
       "You read equipment nameplates precisely. Never guess characters you cannot see.",
+      { userId: context.userId, feature: "label_scan" },
     );
     if (r.readable) {
       type P = { brand?: string; model?: string; serial?: string; manufactured?: string; specs?: string };

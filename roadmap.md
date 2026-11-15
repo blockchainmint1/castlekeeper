@@ -11,3 +11,7 @@
 - [x] HME SSO keys saved; needs honest.money to allow our /sso return address
 - [x] Photo help, saved helper memory, equipment label scanning, British steward voice, disclaimer
 - [ ] Voice help (deferred by Bobby)
+- [x] TXC billing: wallets, deposits, AI charges, monthly home plan, admin page
+- [ ] TXC wallet goes live — waiting on Bobby: new TXC seed, node access, admin account
+- [ ] Card top-ups ($10/$25/$50) — Bobby said not yet
+- [ ] Set monthly per-home price (currently $0/off) — waiting on Bobby

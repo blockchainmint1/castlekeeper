@@ -1,0 +1,19 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
+
+// Scheduled job: credit TXC deposits, post monthly home-plan charges, settle charges on-chain.
+export const Route = createFileRoute("/api/public/billing/poll")({
+  server: {
+    handlers: {
+      POST: async ({ request }) => {
+        const authFailure = await authenticateCronRequest(request);
+        if (authFailure) return authFailure;
+        const w = await import("@/lib/txc-wallet.server");
+        const scan = await w.scanDeposits();
+        const plans = await w.chargeHomePlans();
+        const settle = await w.settleCharges().catch((e) => ({ settled: 0, txids: [], errors: [String(e)] }));
+        return Response.json({ scan, plans, settled: settle.settled, errors: settle.errors.length });
+      },
+    },
+  },
+});

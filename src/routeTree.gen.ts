@@ -13,9 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as SsoRouteImport } from './routes/sso'
+import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
+import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authenticated/admin.billing'
 import { Route as AuthenticatedHomesIndexRouteImport } from './routes/_authenticated/homes.index'
 import { Route as AuthenticatedHomesHomeIdRouteImport } from './routes/_authenticated/homes.$homeId'
 import { Route as AuthenticatedHomesHomeIdReportRouteImport } from './routes/_authenticated/homes_.$homeId.report'
+import { Route as ApiPublicBillingPollRouteImport } from './routes/api/public/billing/poll'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -36,6 +39,17 @@ const SsoRoute = SsoRouteImport.update({
   path: '/sso',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
+  id: '/wallet',
+  path: '/wallet',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedAdminBillingRoute =
+  AuthenticatedAdminBillingRouteImport.update({
+    id: '/admin/billing',
+    path: '/admin/billing',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedHomesIndexRoute = AuthenticatedHomesIndexRouteImport.update({
   id: '/homes/',
   path: '/homes/',
@@ -53,22 +67,33 @@ const AuthenticatedHomesHomeIdReportRoute =
     path: '/homes/$homeId/report',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const ApiPublicBillingPollRoute = ApiPublicBillingPollRouteImport.update({
+  id: '/api/public/billing/poll',
+  path: '/api/public/billing/poll',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/sso': typeof SsoRoute
+  '/wallet': typeof AuthenticatedWalletRoute
+  '/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
   '/homes/': typeof AuthenticatedHomesIndexRoute
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
+  '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/sso': typeof SsoRoute
+  '/wallet': typeof AuthenticatedWalletRoute
+  '/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
   '/homes': typeof AuthenticatedHomesIndexRoute
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
+  '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -76,9 +101,12 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/auth': typeof AuthRoute
   '/sso': typeof SsoRoute
+  '/_authenticated/wallet': typeof AuthenticatedWalletRoute
+  '/_authenticated/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/_authenticated/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
   '/_authenticated/homes/': typeof AuthenticatedHomesIndexRoute
   '/_authenticated/homes_/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
+  '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -86,26 +114,35 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/sso'
+    | '/wallet'
+    | '/admin/billing'
     | '/homes/$homeId'
     | '/homes/'
     | '/homes/$homeId/report'
+    | '/api/public/billing/poll'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
     | '/sso'
+    | '/wallet'
+    | '/admin/billing'
     | '/homes/$homeId'
     | '/homes'
     | '/homes/$homeId/report'
+    | '/api/public/billing/poll'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/sso'
+    | '/_authenticated/wallet'
+    | '/_authenticated/admin/billing'
     | '/_authenticated/homes/$homeId'
     | '/_authenticated/homes/'
     | '/_authenticated/homes_/$homeId/report'
+    | '/api/public/billing/poll'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -113,6 +150,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
   SsoRoute: typeof SsoRoute
+  ApiPublicBillingPollRoute: typeof ApiPublicBillingPollRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -145,6 +183,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SsoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/wallet': {
+      id: '/_authenticated/wallet'
+      path: '/wallet'
+      fullPath: '/wallet'
+      preLoaderRoute: typeof AuthenticatedWalletRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/admin/billing': {
+      id: '/_authenticated/admin/billing'
+      path: '/admin/billing'
+      fullPath: '/admin/billing'
+      preLoaderRoute: typeof AuthenticatedAdminBillingRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/homes/': {
       id: '/_authenticated/homes/'
       path: '/homes'
@@ -166,16 +218,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedHomesHomeIdReportRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/public/billing/poll': {
+      id: '/api/public/billing/poll'
+      path: '/api/public/billing/poll'
+      fullPath: '/api/public/billing/poll'
+      preLoaderRoute: typeof ApiPublicBillingPollRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
+  AuthenticatedAdminBillingRoute: typeof AuthenticatedAdminBillingRoute
   AuthenticatedHomesHomeIdRoute: typeof AuthenticatedHomesHomeIdRoute
   AuthenticatedHomesIndexRoute: typeof AuthenticatedHomesIndexRoute
   AuthenticatedHomesHomeIdReportRoute: typeof AuthenticatedHomesHomeIdReportRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedWalletRoute: AuthenticatedWalletRoute,
+  AuthenticatedAdminBillingRoute: AuthenticatedAdminBillingRoute,
   AuthenticatedHomesHomeIdRoute: AuthenticatedHomesHomeIdRoute,
   AuthenticatedHomesIndexRoute: AuthenticatedHomesIndexRoute,
   AuthenticatedHomesHomeIdReportRoute: AuthenticatedHomesHomeIdReportRoute,
@@ -190,6 +253,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
   SsoRoute: SsoRoute,
+  ApiPublicBillingPollRoute: ApiPublicBillingPollRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
