@@ -27,7 +27,7 @@ function AuthPage() {
           try { if (localStorage.getItem("hm-signed-out")) prompt = "&prompt=login"; } catch { /* ignore */ }
           window.location.href = `https://honest.money/sso-login?return_to=${encodeURIComponent(window.location.origin + "/sso")}${prompt}`;
         }}>Sign in with honest.money</Button>
-        <p className="mt-2 text-center text-xs text-muted-foreground">One HME account for Castle Keeper, File Fingerprint and your HME Wallet.</p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">or create an HME profile</p>
       </div>
     </div>
   );
