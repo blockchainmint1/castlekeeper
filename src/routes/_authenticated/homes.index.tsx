@@ -3,11 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Home, Loader2, MapPin } from "lucide-react";
+import { Home, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeAddress } from "@/lib/home.functions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AddressAutocomplete } from "@/components/app/AddressAutocomplete";
 
 export const Route = createFileRoute("/_authenticated/homes/")({
   head: () => ({ meta: [{ title: "My homes — Castle Keeper" }, { name: "description", content: "Your homes and their upkeep plans." }, { property: "og:title", content: "My homes — Castle Keeper" }, { property: "og:description", content: "Your homes and their upkeep plans." }] }),
@@ -42,8 +42,7 @@ function Homes() {
       </div>
       {occupancy === "rent" && <p className="mt-3 text-sm text-muted-foreground">Next you'll upload your lease — we'll spell out exactly what's on you, so you don't end up in default or footing a costly repair bill.</p>}
       <form onSubmit={go} className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <div className="relative flex-1"><MapPin className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-          <Input className="h-11 pl-9" placeholder="123 Main Street, Anywhere USA" value={address} onChange={(e) => setAddress(e.target.value)} required /></div>
+        <AddressAutocomplete value={address} onChange={setAddress} />
         <Button size="lg" disabled={busy} className="h-11">{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Researching… (~1 min)</> : "Survey my castle"}</Button>
       </form>
       <h2 className="mt-14 text-2xl font-bold">Your realm</h2>
