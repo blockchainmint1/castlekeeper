@@ -7,6 +7,7 @@ import { Home, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeAddress } from "@/lib/home.functions";
 import { Button } from "@/components/ui/button";
+import { SurveyProgress } from "@/components/app/SurveyProgress";
 import { AddressAutocomplete } from "@/components/app/AddressAutocomplete";
 
 export const Route = createFileRoute("/_authenticated/homes/")({
@@ -43,8 +44,9 @@ function Homes() {
       {occupancy === "rent" && <p className="mt-3 text-sm text-muted-foreground">Next you'll upload your lease — we'll spell out exactly what's on you, so you don't end up in default or footing a costly repair bill.</p>}
       <form onSubmit={go} className="mt-6 flex flex-col gap-3 sm:flex-row">
         <AddressAutocomplete value={address} onChange={setAddress} />
-        <Button size="lg" disabled={busy} className="h-11">{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Researching… (~1 min)</> : "Survey my castle"}</Button>
+        <Button size="lg" disabled={busy} className="h-11">{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Surveying…</> : "Survey my castle"}</Button>
       </form>
+      {busy && <SurveyProgress address={address} />}
       <h2 className="mt-14 text-2xl font-bold">Your realm</h2>
       <div className="mt-4 grid gap-3">
         {homes.data?.length === 0 && <p className="text-muted-foreground">No homes yet.</p>}
