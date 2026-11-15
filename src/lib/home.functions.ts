@@ -161,14 +161,14 @@ export const askHelper = createServerFn({ method: "POST" })
     const [{ data: items }, { data: logs }, { data: past }] = await Promise.all([
       sb.from("home_items").select("name,details,brand,model,serial,manufactured,specs").eq("home_id", data.homeId).eq("included", true),
       sb.from("log_entries").select("title,performed_on,notes").eq("home_id", data.homeId).order("performed_on", { ascending: false }).limit(15),
-      sb.from("helper_messages").select("role,content").eq("home_id", data.homeId).order("created_at", { ascending: false }).limit(20),
+      sb.from("helper_messages").select("role,content,image_path").eq("home_id", data.homeId).order("created_at", { ascending: false }).limit(20),
     ]);
     const { error: e1 } = await sb.from("helper_messages").insert({ home_id: data.homeId, user_id: context.userId, role: "user", content: data.question, image_path: data.imagePath ?? null });
     if (e1) throw new Error(e1.message);
     const img = data.imagePath ? await imageDataUrl(sb, context.userId, data.imagePath) : undefined;
     const equip = (items ?? []).map((i) => `- ${i.name}${[i.brand, i.model].filter(Boolean).length ? ` (${[i.brand, i.model].filter(Boolean).join(" ")}${i.serial ? `, serial ${i.serial}` : ""}${i.manufactured ? `, made ${i.manufactured}` : ""})` : ""}${i.specs ? ` — ${i.specs}` : ""}${i.details ? ` — ${i.details}` : ""}`).join("\n");
     const context0 = `CASTLE FILE\nAddress: ${home.address}\nFacts: ${JSON.stringify(home.profile ?? {})}\nEquipment:\n${equip}\nRecent maintenance log:\n${(logs ?? []).map((l) => `- ${l.performed_on}: ${l.title}${l.notes ? ` (${l.notes})` : ""}`).join("\n") || "(none yet)"}`;
-    const history = (past ?? []).reverse().map((m) => ({ role: m.role as "user" | "assistant", text: m.content }));
+    const history = (past ?? []).reverse().map((m) => ({ role: m.role as "user" | "assistant", text: m.image_path ? `[Homeowner attached a photo with this message; you saw and described it in your reply.]\n${m.content}` : m.content }));
     const answer = await aiConversation(
       [{ role: "user", text: context0 }, { role: "assistant", text: "Noted. The castle file is in hand." }, ...history, { role: "user", text: data.question, imageDataUrl: img }],
       { instructions: PERSONA, webSearch: !img },

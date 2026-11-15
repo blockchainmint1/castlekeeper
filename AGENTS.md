@@ -36,3 +36,5 @@ use the editor.
 - Files are SHA-256 fingerprinted (src/lib/fingerprint.ts) to match File Fingerprint's hashing so records can later be anchored there.
 - Member pages live under the client-only `_authenticated` layout (ssr: false) because the session is in browser storage.
 - honest.money (HME) SSO reuses File Fingerprint's handshake: HMAC-SHA256 ticket verified in src/lib/honest-sso.functions.ts with HME_ECOSYSTEM + HME_SITE_CODE, single-use nonces in sso_nonces, permanent member id in hme_links (service-role only), so one HME account works across the ecosystem.
+- The AI helper keeps one saved conversation per home in helper_messages (owner-only RLS, clearable) and replays the last 20 turns plus a "castle file" (facts, equipment label details, recent log) each call, because the Responses call is stateless.
+- Helper/label photos upload to the owner's folder in maintenance-media and are read server-side (path must start with the caller's id) and sent as data URLs, so the bucket stays private.

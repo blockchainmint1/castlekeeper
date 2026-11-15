@@ -9,3 +9,5 @@
 - [x] Auditor file
 - [ ] Later: send fingerprints to File Fingerprint (IPFS/blockchain) — needs integration agreement
 - [x] HME SSO keys saved; needs honest.money to allow our /sso return address
+- [x] Photo help, saved helper memory, equipment label scanning, British steward voice, disclaimer
+- [ ] Voice help (deferred by Bobby)

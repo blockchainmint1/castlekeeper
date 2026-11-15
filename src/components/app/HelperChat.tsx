@@ -10,6 +10,10 @@ import { Disclaimer } from "./Disclaimer";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
+function Rich({ text }: { text: string }) {
+  return <>{text.split(/(\*\*[^*]+\*\*)/g).map((p, i) => p.startsWith("**") && p.endsWith("**") ? <strong key={i}>{p.slice(2, -2)}</strong> : p)}</>;
+}
+
 function SignedImg({ path }: { path: string }) {
   const url = useQuery({ queryKey: ["signed", path], staleTime: 50 * 60_000, queryFn: async () => (await supabase.storage.from("maintenance-media").createSignedUrl(path, 3600)).data?.signedUrl });
   return url.data ? <img src={url.data} alt="Your photo" className="mb-2 max-h-56 rounded" /> : null;
@@ -67,7 +71,7 @@ export function HelperChat({ homeId }: { homeId: string }) {
               {m.image_path && <SignedImg path={m.image_path} />}{m.content}
             </div>
           ) : (
-            <div key={m.id} className="max-w-[90%] whitespace-pre-wrap text-sm leading-relaxed">{m.content}</div>
+            <div key={m.id} className="max-w-[90%] whitespace-pre-wrap text-sm leading-relaxed"><Rich text={m.content} /></div>
           ))}
           {pending && <>
             <div className="ml-auto max-w-[85%] rounded-lg bg-primary px-4 py-3 text-sm text-primary-foreground">{preview && <img src={preview} alt="" className="mb-2 max-h-56 rounded" />}{pending}</div>
