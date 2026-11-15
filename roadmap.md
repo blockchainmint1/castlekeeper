@@ -16,3 +16,6 @@
 - [ ] Card top-ups ($10/$25/$50) — Bobby said not yet
 - [ ] Set monthly per-home price (currently $0/off) — waiting on Bobby
 - [x] Wallet reads the SEED secret (Bobby)
+- [x] Footer everywhere: honest.money ecosystem link + drafted Terms, Privacy, Manifesto pages
+- [ ] HME per-site key permissions: confirm castlekeeper key has sso:sign (honest.money Admin → Ecosystem → SSO sites) — new keys start with none
+- [ ] Optional: HME mailing-list signup box (needs mailing:subscribe permission on our key)

@@ -12,7 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ManifestoRouteImport } from './routes/manifesto'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SsoRouteImport } from './routes/sso'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authenticated/admin.billing'
 import { Route as AuthenticatedHomesIndexRouteImport } from './routes/_authenticated/homes.index'
@@ -34,9 +37,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ManifestoRoute = ManifestoRouteImport.update({
+  id: '/manifesto',
+  path: '/manifesto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SsoRoute = SsoRouteImport.update({
   id: '/sso',
   path: '/sso',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
@@ -76,7 +94,10 @@ const ApiPublicBillingPollRoute = ApiPublicBillingPollRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/manifesto': typeof ManifestoRoute
+  '/privacy': typeof PrivacyRoute
   '/sso': typeof SsoRoute
+  '/terms': typeof TermsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
@@ -87,7 +108,10 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/manifesto': typeof ManifestoRoute
+  '/privacy': typeof PrivacyRoute
   '/sso': typeof SsoRoute
+  '/terms': typeof TermsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
@@ -100,7 +124,10 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/auth': typeof AuthRoute
+  '/manifesto': typeof ManifestoRoute
+  '/privacy': typeof PrivacyRoute
   '/sso': typeof SsoRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/_authenticated/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/_authenticated/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
@@ -113,7 +140,10 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/manifesto'
+    | '/privacy'
     | '/sso'
+    | '/terms'
     | '/wallet'
     | '/admin/billing'
     | '/homes/$homeId'
@@ -124,7 +154,10 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/manifesto'
+    | '/privacy'
     | '/sso'
+    | '/terms'
     | '/wallet'
     | '/admin/billing'
     | '/homes/$homeId'
@@ -136,7 +169,10 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/manifesto'
+    | '/privacy'
     | '/sso'
+    | '/terms'
     | '/_authenticated/wallet'
     | '/_authenticated/admin/billing'
     | '/_authenticated/homes/$homeId'
@@ -149,7 +185,10 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ManifestoRoute: typeof ManifestoRoute
+  PrivacyRoute: typeof PrivacyRoute
   SsoRoute: typeof SsoRoute
+  TermsRoute: typeof TermsRoute
   ApiPublicBillingPollRoute: typeof ApiPublicBillingPollRoute
 }
 
@@ -176,11 +215,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/manifesto': {
+      id: '/manifesto'
+      path: '/manifesto'
+      fullPath: '/manifesto'
+      preLoaderRoute: typeof ManifestoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sso': {
       id: '/sso'
       path: '/sso'
       fullPath: '/sso'
       preLoaderRoute: typeof SsoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/wallet': {
@@ -252,7 +312,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
+  ManifestoRoute: ManifestoRoute,
+  PrivacyRoute: PrivacyRoute,
   SsoRoute: SsoRoute,
+  TermsRoute: TermsRoute,
   ApiPublicBillingPollRoute: ApiPublicBillingPollRoute,
 }
 export const routeTree = rootRouteImport

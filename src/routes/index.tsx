@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Camera, CalendarCheck, Fingerprint, MapPin, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/app/Brand";
+import { Footer } from "@/components/app/Footer";
 import hero from "@/assets/castle-hero.jpg";
 
 export const Route = createFileRoute("/")({
@@ -64,7 +65,8 @@ function Landing() {
           </div>
         </section>
       </main>
-      <footer className="border-t py-8 text-center text-sm text-muted-foreground"><div>Castle Keeper</div><p className="mx-auto mt-2 max-w-2xl px-6 text-xs">{DISCLAIMER}</p></footer>
+      <div className="border-t py-6 text-center text-xs text-muted-foreground"><p className="mx-auto max-w-2xl px-6">{DISCLAIMER}</p></div>
+      <Footer />
     </div>
   );
 }

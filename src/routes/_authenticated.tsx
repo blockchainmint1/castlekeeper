@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Brand } from "@/components/app/Brand";
+import { Footer } from "@/components/app/Footer";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated")({ ssr: false, component: Layout });
@@ -25,6 +26,7 @@ function Layout() {
         </div>
       </header>
       <Outlet />
+      <Footer />
     </div>
   );
 }
