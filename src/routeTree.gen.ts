@@ -18,6 +18,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SsoRouteImport } from './routes/sso'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedPlanRouteImport } from './routes/_authenticated/plan'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRouteImport } from './routes/guides.home-warranty-claim-denied-lack-of-maintenance'
@@ -77,6 +78,11 @@ const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedPlanRoute = AuthenticatedPlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
+  '/plan': typeof AuthenticatedPlanRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/guides/home-warranty-claim-denied-lack-of-maintenance': typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
+  '/plan': typeof AuthenticatedPlanRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/guides/home-warranty-claim-denied-lack-of-maintenance': typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
@@ -221,6 +229,7 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/plan': typeof AuthenticatedPlanRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/guides/home-warranty-claim-denied-lack-of-maintenance': typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
@@ -248,6 +257,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sso'
     | '/terms'
+    | '/plan'
     | '/settings'
     | '/wallet'
     | '/guides/home-warranty-claim-denied-lack-of-maintenance'
@@ -273,6 +283,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sso'
     | '/terms'
+    | '/plan'
     | '/settings'
     | '/wallet'
     | '/guides/home-warranty-claim-denied-lack-of-maintenance'
@@ -299,6 +310,7 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/sso'
     | '/terms'
+    | '/_authenticated/plan'
     | '/_authenticated/settings'
     | '/_authenticated/wallet'
     | '/guides/home-warranty-claim-denied-lack-of-maintenance'
@@ -401,6 +413,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/plan': {
+      id: '/_authenticated/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof AuthenticatedPlanRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
@@ -511,6 +530,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedPlanRoute: typeof AuthenticatedPlanRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
   AuthenticatedAdminBillingRoute: typeof AuthenticatedAdminBillingRoute
@@ -520,6 +540,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedPlanRoute: AuthenticatedPlanRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
   AuthenticatedAdminBillingRoute: AuthenticatedAdminBillingRoute,
