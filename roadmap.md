@@ -1,4 +1,5 @@
 # Castle Keeper roadmap
+- [x] Add a private home File cabinet for general documents, categories and notes; verify upload/download and provide auditor handoff.
 - [x] Add Service & receipts section with system selection, repair details, invoice/cost and private PDF/photo/video proof uploads.
 - [x] Rename Plan tab Tasks and add skipped-work, note and media records without falsely completing tasks.
 - [x] Add step 3 Customize with optional features, details, custom items and explicit save/update-plan controls.

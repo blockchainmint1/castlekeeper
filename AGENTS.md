@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Castle Keeper rules
+- File cabinet documents reuse append-only log_entries/log_media with a Document title prefix; exclude these entries from public warranty shares and the proof-log view, so general household paperwork stays private while following the home on sale.
 - Service records reuse append-only log_entries/log_media with a Service title prefix and system/status/invoice details in notes; PDF receipts render as signed file links, and service logging never automatically completes recurring tasks.
 - LogDialog uses explicit done/skip/note/media modes; only done updates last_done/next_due, while other actions append clearly prefixed records without satisfying maintenance obligations, preventing skipped or supporting evidence from falsely improving compliance.
 - CustomizeHome saves optional property features and details through the existing owner-scoped browser home_items client; rebuilding uses the existing plan function explicitly, so saving alone never rewrites the maintenance schedule or proof log.

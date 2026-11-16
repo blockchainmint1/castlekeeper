@@ -7,9 +7,10 @@ import { complianceScore, dueStatus, frequencyLabel } from "@/lib/schedule";
 import { todayISO } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/app/Brand";
+import { DOCUMENT_PREFIX } from "@/lib/document-records";
 
 export const Route = createFileRoute("/_authenticated/homes_/$homeId/report")({ staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Proof of maintenance report — Castle Keeper" }, { name: "description", content: "Printable proof of maintenance for home warranty claims." }, { property: "og:title", content: "Proof of maintenance report — Castle Keeper" }, { property: "og:description", content: "Printable proof of maintenance for home warranty claims." }] }),
+  head: () => ({ meta: [{ title: "Proof of maintenance report — Castle Keeper" }, { name: "description", content: "Printable proof of maintenance for home warranty claims." }, { property: "og:title", content: "Proof of maintenance report — Castle Keeper" }, { property: "og:description", content: "Printable proof of maintenance for home warranty claims." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Report,
 });
 
@@ -21,7 +22,7 @@ function Report() {
       const [h, t, e] = await Promise.all([
         supabase.from("homes").select("address").eq("id", homeId).single(),
         supabase.from("tasks").select("*").eq("home_id", homeId).order("next_due"),
-        supabase.from("log_entries").select("*, log_media(sha256,mime,size_bytes,created_at)").eq("home_id", homeId).order("performed_on", { ascending: false }),
+        supabase.from("log_entries").select("*, log_media(sha256,mime,size_bytes,created_at)").eq("home_id", homeId).not("title", "like", `${DOCUMENT_PREFIX}%`).order("performed_on", { ascending: false }),
       ]);
       return { home: h.data, tasks: t.data ?? [], entries: e.data ?? [] };
     },

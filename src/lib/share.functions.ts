@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { newToken, shareIsLive, TOKEN_RE, TRANSFER_DAYS, transferState } from "@/lib/share-rules";
+import { DOCUMENT_PREFIX } from "@/lib/document-records";
 
 const homeIn = z.object({ homeId: z.string().uuid() });
 const tokenIn = z.object({ token: z.string().regex(TOKEN_RE) });
@@ -54,7 +55,7 @@ export const getSharedRecord = createServerFn({ method: "GET" }).inputValidator(
       supabaseAdmin.from("homes").select("address, created_at, ff_public_url").eq("id", hid).single(),
       supabaseAdmin.from("home_items").select("category, name, brand, model, serial, manufactured").eq("home_id", hid).eq("included", true).order("category"),
       supabaseAdmin.from("tasks").select("title, item_name, frequency_months, warranty_critical, next_due, last_done").eq("home_id", hid).order("next_due"),
-      supabaseAdmin.from("log_entries").select("id, title, notes, performed_by, performed_on, created_at, log_media(id, path, mime, size_bytes, sha256, created_at)").eq("home_id", hid).order("performed_on", { ascending: false }).limit(300),
+      supabaseAdmin.from("log_entries").select("id, title, notes, performed_by, performed_on, created_at, log_media(id, path, mime, size_bytes, sha256, created_at)").eq("home_id", hid).not("title", "like", `${DOCUMENT_PREFIX}%`).order("performed_on", { ascending: false }).limit(300),
       supabaseAdmin.from("ff_seals").select("media_id, status, txid, public_url, anchored_at").eq("home_id", hid),
     ]);
     if (!h.data) return null;
