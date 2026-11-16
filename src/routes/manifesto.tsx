@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { LegalPage } from "@/components/app/LegalPage";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/manifesto")({
+export const Route = createFileRoute("/manifesto")({ staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "The Castle Keeper manifesto" },

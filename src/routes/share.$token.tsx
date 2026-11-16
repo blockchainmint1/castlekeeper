@@ -7,7 +7,7 @@ import { complianceScore, dueStatus, frequencyLabel } from "@/lib/schedule";
 import { todayISO } from "@/lib/dates";
 import { DISCLAIMER } from "@/lib/home.functions";
 
-export const Route = createFileRoute("/share/$token")({
+export const Route = createFileRoute("/share/$token")({ staticData: { sitemap: false },
   loader: async ({ params }) => {
     if (!/^[A-Za-z0-9_-]{20,64}$/.test(params.token)) throw notFound();
     const r = await getSharedRecord({ data: { token: params.token } });

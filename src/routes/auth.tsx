@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/app/Brand";
 
-export const Route = createFileRoute("/auth")({
+export const Route = createFileRoute("/auth")({ staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Sign in — Castle Keeper" }, { name: "description", content: "Sign in to your Castle Keeper home log." }, { property: "og:title", content: "Sign in — Castle Keeper" }, { property: "og:description", content: "Sign in to your Castle Keeper home log." }] }),
   component: AuthPage,
 });

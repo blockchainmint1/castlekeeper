@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { acceptTransfer, getTransfer } from "@/lib/share.functions";
 
-export const Route = createFileRoute("/transfer/$token")({
+export const Route = createFileRoute("/transfer/$token")({ staticData: { sitemap: false },
   loader: async ({ params }) => {
     if (!/^[A-Za-z0-9_-]{20,64}$/.test(params.token)) throw notFound();
     const r = await getTransfer({ data: { token: params.token } });

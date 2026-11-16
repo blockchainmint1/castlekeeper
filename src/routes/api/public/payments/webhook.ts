@@ -25,7 +25,7 @@ async function saveSubscription(sub: any, env: "sandbox" | "live", deleted: bool
 }
 
 // Card payment webhook. Security = signature verification (no user session).
-export const Route = createFileRoute("/api/public/payments/webhook")({
+export const Route = createFileRoute("/api/public/payments/webhook")({ staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

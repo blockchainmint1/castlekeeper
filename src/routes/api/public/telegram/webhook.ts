@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 // Telegram bot webhook. Security: secret token header derived from the bot connection key.
-export const Route = createFileRoute("/api/public/telegram/webhook")({
+export const Route = createFileRoute("/api/public/telegram/webhook")({ staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

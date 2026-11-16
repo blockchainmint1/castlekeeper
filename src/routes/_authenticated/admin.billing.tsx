@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export const Route = createFileRoute("/_authenticated/admin/billing")({
+export const Route = createFileRoute("/_authenticated/admin/billing")({ staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: "Billing admin — Castle Keeper" }, { name: "description", content: "TXC treasury, pricing and member wallets." },
     { property: "og:title", content: "Billing admin — Castle Keeper" }, { property: "og:description", content: "TXC treasury, pricing and member wallets." },

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { authenticateCronRequest } from "@/integrations/supabase/cron-auth";
 
 // Scheduled job: credit TXC deposits, post monthly home-plan charges, settle charges on-chain, retry card payouts.
-export const Route = createFileRoute("/api/public/billing/poll")({
+export const Route = createFileRoute("/api/public/billing/poll")({ staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

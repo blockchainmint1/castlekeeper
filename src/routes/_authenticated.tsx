@@ -6,7 +6,7 @@ import { Brand } from "@/components/app/Brand";
 import { Footer } from "@/components/app/Footer";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/_authenticated")({ ssr: false, component: Layout });
+export const Route = createFileRoute("/_authenticated")({ staticData: { sitemap: "exclude-subtree" }, ssr: false, component: Layout });
 
 function Layout() {
   const { user, loading } = useAuth();

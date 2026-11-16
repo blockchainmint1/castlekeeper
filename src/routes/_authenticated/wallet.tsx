@@ -12,7 +12,7 @@ import { UsageCheckout } from "@/components/app/UsageCheckout";
 import { PlanPicker } from "@/components/app/PlanPicker";
 import { PaymentTestModeBanner } from "@/components/app/PaymentTestModeBanner";
 
-export const Route = createFileRoute("/_authenticated/wallet")({
+export const Route = createFileRoute("/_authenticated/wallet")({ staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: "Treasury — Castle Keeper" },
     { name: "description", content: "Your Castle Keeper TXC balance, deposit address and charges." },

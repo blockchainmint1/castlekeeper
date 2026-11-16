@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/components/app/LegalPage";
 import { Disclaimer } from "@/components/app/Disclaimer";
 
-export const Route = createFileRoute("/terms")({
+export const Route = createFileRoute("/terms")({ staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Terms of service — Castle Keeper" },

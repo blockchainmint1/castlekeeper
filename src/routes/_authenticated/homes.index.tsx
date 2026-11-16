@@ -11,7 +11,7 @@ import { SurveyProgress } from "@/components/app/SurveyProgress";
 import { PlanPicker } from "@/components/app/PlanPicker";
 import { AddressAutocomplete } from "@/components/app/AddressAutocomplete";
 
-export const Route = createFileRoute("/_authenticated/homes/")({
+export const Route = createFileRoute("/_authenticated/homes/")({ staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "My homes — Castle Keeper" }, { name: "description", content: "Your homes and their upkeep plans." }, { property: "og:title", content: "My homes — Castle Keeper" }, { property: "og:description", content: "Your homes and their upkeep plans." }] }),
   component: Homes,
 });

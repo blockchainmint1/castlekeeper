@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { PAYG } from "@/lib/plans";
 import { PricingCards } from "@/components/app/PricingCards";
 
-export const Route = createFileRoute("/pricing")({
+export const Route = createFileRoute("/pricing")({ staticData: { sitemap: true },
   head: () => ({ meta: [
     { title: "Pricing & FAQ — Castle Keeper" },
     { name: "description", content: "Free, $9/month or $99/year. AI help and proof storage are pay-as-you-go — here's what things typically cost." },

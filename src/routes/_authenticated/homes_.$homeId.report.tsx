@@ -8,7 +8,7 @@ import { todayISO } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/app/Brand";
 
-export const Route = createFileRoute("/_authenticated/homes_/$homeId/report")({
+export const Route = createFileRoute("/_authenticated/homes_/$homeId/report")({ staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Proof of maintenance report — Castle Keeper" }, { name: "description", content: "Printable proof of maintenance for home warranty claims." }, { property: "og:title", content: "Proof of maintenance report — Castle Keeper" }, { property: "og:description", content: "Printable proof of maintenance for home warranty claims." }] }),
   component: Report,
 });

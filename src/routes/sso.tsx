@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { redeemHonestTicket } from "@/lib/honest-sso.functions";
 
-export const Route = createFileRoute("/sso")({
+export const Route = createFileRoute("/sso")({ staticData: { sitemap: false },
   ssr: false,
   validateSearch: (s: Record<string, unknown>): { token?: string | undefined } => ({ token: typeof s["token"] === "string" ? s["token"] : undefined }),
   head: () => ({ meta: [{ title: "Signing you in — Castle Keeper" }, { name: "description", content: "Finishing your honest.money sign-in." }, { property: "og:title", content: "Signing you in — Castle Keeper" }, { property: "og:description", content: "Finishing your honest.money sign-in." }, { name: "robots", content: "noindex,nofollow" }] }),

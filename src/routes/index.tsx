@@ -8,7 +8,7 @@ import { KnightChat } from "@/components/app/KnightChat";
 import { PricingCards } from "@/components/app/PricingCards";
 import hero from "@/assets/castle-hero.jpg";
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/")({ staticData: { sitemap: true },
   head: () => ({
     meta: [
       { title: "Castle Keeper — Proof your home was cared for" },

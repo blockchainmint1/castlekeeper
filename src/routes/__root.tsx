@@ -75,12 +75,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
     // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
+      { name: "google-site-verification", content: "COoiou4AdOGa8nDSGU9hD028y5rGwlgNDQZKTvJaBnQ" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Castle Keeper" },
       { name: "description", content: "AI home maintenance plans with verifiable proof of upkeep." },

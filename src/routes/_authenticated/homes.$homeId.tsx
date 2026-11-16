@@ -21,7 +21,7 @@ import { LeasePanel } from "@/components/app/LeasePanel";
 import { FFPanel, SealButton, useSeals } from "@/components/app/FFPanel";
 import { LabelScanDialog, type ItemLite } from "@/components/app/LabelScanDialog";
 
-export const Route = createFileRoute("/_authenticated/homes/$homeId")({
+export const Route = createFileRoute("/_authenticated/homes/$homeId")({ staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Home plan — Castle Keeper" }, { name: "description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:title", content: "Home plan — Castle Keeper" }, { property: "og:description", content: "Upkeep plan, proof log and AI help for this home." }] }),
   component: HomePage,
 });

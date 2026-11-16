@@ -9,7 +9,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { getTelegramSettings, createTelegramLink, updateTelegramSettings, disconnectTelegram } from "@/lib/settings.functions";
 
-export const Route = createFileRoute("/_authenticated/settings")({
+export const Route = createFileRoute("/_authenticated/settings")({ staticData: { sitemap: false },
   head: () => ({ meta: [
     { title: "Settings — Castle Keeper" },
     { name: "description", content: "Telegram reminders and chatting with the Keeper from your phone." },

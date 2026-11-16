@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SsoRouteImport } from './routes/sso'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
@@ -57,6 +58,11 @@ const PricingRoute = PricingRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SsoRoute = SsoRouteImport.update({
@@ -141,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/manifesto': typeof ManifestoRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -162,6 +169,7 @@ export interface FileRoutesByTo {
   '/manifesto': typeof ManifestoRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
   '/settings': typeof AuthenticatedSettingsRoute
@@ -185,6 +193,7 @@ export interface FileRoutesById {
   '/manifesto': typeof ManifestoRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
@@ -208,6 +217,7 @@ export interface FileRouteTypes {
     | '/manifesto'
     | '/pricing'
     | '/privacy'
+    | '/sitemap.xml'
     | '/sso'
     | '/terms'
     | '/settings'
@@ -229,6 +239,7 @@ export interface FileRouteTypes {
     | '/manifesto'
     | '/pricing'
     | '/privacy'
+    | '/sitemap.xml'
     | '/sso'
     | '/terms'
     | '/settings'
@@ -251,6 +262,7 @@ export interface FileRouteTypes {
     | '/manifesto'
     | '/pricing'
     | '/privacy'
+    | '/sitemap.xml'
     | '/sso'
     | '/terms'
     | '/_authenticated/settings'
@@ -274,6 +286,7 @@ export interface RootRouteChildren {
   ManifestoRoute: typeof ManifestoRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SsoRoute: typeof SsoRoute
   TermsRoute: typeof TermsRoute
   ShareTokenRoute: typeof ShareTokenRoute
@@ -326,6 +339,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sso': {
@@ -458,6 +478,7 @@ const rootRouteChildren: RootRouteChildren = {
   ManifestoRoute: ManifestoRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   SsoRoute: SsoRoute,
   TermsRoute: TermsRoute,
   ShareTokenRoute: ShareTokenRoute,
