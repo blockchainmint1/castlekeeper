@@ -28,6 +28,7 @@ import { Route as AuthenticatedHomesIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedHomesHomeIdRouteImport } from './routes/_authenticated/homes.$homeId'
 import { Route as AuthenticatedHomesHomeIdReportRouteImport } from './routes/_authenticated/homes_.$homeId.report'
 import { Route as ApiPublicBillingPollRouteImport } from './routes/api/public/billing/poll'
+import { Route as ApiPublicEmailDigestRouteImport } from './routes/api/public/email/digest'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
 import { Route as ApiPublicTelegramRemindRouteImport } from './routes/api/public/telegram/remind'
 import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
@@ -130,6 +131,11 @@ const ApiPublicBillingPollRoute = ApiPublicBillingPollRouteImport.update({
   path: '/api/public/billing/poll',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicEmailDigestRoute = ApiPublicEmailDigestRouteImport.update({
+  id: '/api/public/email/digest',
+  path: '/api/public/email/digest',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPaymentsWebhookRoute =
   ApiPublicPaymentsWebhookRouteImport.update({
     id: '/api/public/payments/webhook',
@@ -167,6 +173,7 @@ export interface FileRoutesByFullPath {
   '/homes/': typeof AuthenticatedHomesIndexRoute
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
   '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
+  '/api/public/email/digest': typeof ApiPublicEmailDigestRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/telegram/remind': typeof ApiPublicTelegramRemindRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/homes': typeof AuthenticatedHomesIndexRoute
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
   '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
+  '/api/public/email/digest': typeof ApiPublicEmailDigestRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/telegram/remind': typeof ApiPublicTelegramRemindRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
@@ -215,6 +223,7 @@ export interface FileRoutesById {
   '/_authenticated/homes/': typeof AuthenticatedHomesIndexRoute
   '/_authenticated/homes_/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
   '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
+  '/api/public/email/digest': typeof ApiPublicEmailDigestRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
   '/api/public/telegram/remind': typeof ApiPublicTelegramRemindRoute
   '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
@@ -240,6 +249,7 @@ export interface FileRouteTypes {
     | '/homes/'
     | '/homes/$homeId/report'
     | '/api/public/billing/poll'
+    | '/api/public/email/digest'
     | '/api/public/payments/webhook'
     | '/api/public/telegram/remind'
     | '/api/public/telegram/webhook'
@@ -263,6 +273,7 @@ export interface FileRouteTypes {
     | '/homes'
     | '/homes/$homeId/report'
     | '/api/public/billing/poll'
+    | '/api/public/email/digest'
     | '/api/public/payments/webhook'
     | '/api/public/telegram/remind'
     | '/api/public/telegram/webhook'
@@ -287,6 +298,7 @@ export interface FileRouteTypes {
     | '/_authenticated/homes/'
     | '/_authenticated/homes_/$homeId/report'
     | '/api/public/billing/poll'
+    | '/api/public/email/digest'
     | '/api/public/payments/webhook'
     | '/api/public/telegram/remind'
     | '/api/public/telegram/webhook'
@@ -306,6 +318,7 @@ export interface RootRouteChildren {
   ShareTokenRoute: typeof ShareTokenRoute
   TransferTokenRoute: typeof TransferTokenRoute
   ApiPublicBillingPollRoute: typeof ApiPublicBillingPollRoute
+  ApiPublicEmailDigestRoute: typeof ApiPublicEmailDigestRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicTelegramRemindRoute: typeof ApiPublicTelegramRemindRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
@@ -446,6 +459,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBillingPollRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/email/digest': {
+      id: '/api/public/email/digest'
+      path: '/api/public/email/digest'
+      fullPath: '/api/public/email/digest'
+      preLoaderRoute: typeof ApiPublicEmailDigestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/payments/webhook': {
       id: '/api/public/payments/webhook'
       path: '/api/public/payments/webhook'
@@ -507,6 +527,7 @@ const rootRouteChildren: RootRouteChildren = {
   ShareTokenRoute: ShareTokenRoute,
   TransferTokenRoute: TransferTokenRoute,
   ApiPublicBillingPollRoute: ApiPublicBillingPollRoute,
+  ApiPublicEmailDigestRoute: ApiPublicEmailDigestRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicTelegramRemindRoute: ApiPublicTelegramRemindRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,

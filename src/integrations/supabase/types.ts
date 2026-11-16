@@ -140,6 +140,45 @@ export type Database = {
         }
         Relationships: []
       }
+      email_prefs: {
+        Row: {
+          frequency: string
+          hour: number
+          last_sent_at: string | null
+          notify_due: boolean
+          notify_low_balance: boolean
+          notify_overdue: boolean
+          timezone: string
+          updated_at: string
+          user_id: string
+          weekday: number
+        }
+        Insert: {
+          frequency?: string
+          hour?: number
+          last_sent_at?: string | null
+          notify_due?: boolean
+          notify_low_balance?: boolean
+          notify_overdue?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id: string
+          weekday?: number
+        }
+        Update: {
+          frequency?: string
+          hour?: number
+          last_sent_at?: string | null
+          notify_due?: boolean
+          notify_low_balance?: boolean
+          notify_overdue?: boolean
+          timezone?: string
+          updated_at?: string
+          user_id?: string
+          weekday?: number
+        }
+        Relationships: []
+      }
       ff_seals: {
         Row: {
           anchored_at: string | null

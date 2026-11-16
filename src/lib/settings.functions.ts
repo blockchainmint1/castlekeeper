@@ -51,3 +51,26 @@ export const disconnectTelegram = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+const EMAIL_DEFAULTS = { frequency: "weekly" as const, weekday: 6, hour: 8, timezone: "America/Chicago", notify_due: true, notify_overdue: true, notify_low_balance: true };
+
+export const getEmailPrefs = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { data } = await context.supabase.from("email_prefs").select("frequency, weekday, hour, timezone, notify_due, notify_overdue, notify_low_balance").eq("user_id", context.userId).maybeSingle();
+    if (data) return data;
+    await context.supabase.from("email_prefs").insert({ ...EMAIL_DEFAULTS, user_id: context.userId });
+    return EMAIL_DEFAULTS;
+  });
+
+export const saveEmailPrefs = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({
+    frequency: z.enum(["off", "daily", "weekly", "monthly"]), weekday: z.number().int().min(0).max(6), hour: z.number().int().min(0).max(23),
+    timezone: z.string().min(1).max(64), notify_due: z.boolean(), notify_overdue: z.boolean(), notify_low_balance: z.boolean(),
+  }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("email_prefs").upsert({ ...data, user_id: context.userId, updated_at: new Date().toISOString() }, { onConflict: "user_id" });
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });

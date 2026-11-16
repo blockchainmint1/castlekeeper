@@ -8,7 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
-import { getTelegramSettings, createTelegramLink, updateTelegramSettings, disconnectTelegram } from "@/lib/settings.functions";
+import { WEEKDAYS } from "@/lib/email-rules";
+import { getEmailPrefs, saveEmailPrefs, getTelegramSettings, createTelegramLink, updateTelegramSettings, disconnectTelegram } from "@/lib/settings.functions";
 
 export const Route = createFileRoute("/_authenticated/settings")({ staticData: { sitemap: false },
   head: () => ({ meta: [
@@ -49,6 +50,7 @@ function SettingsPage() {
     <main className="mx-auto max-w-3xl px-6 py-10">
       <h1 className="text-4xl font-bold">Settings</h1>
       <ProfileCard />
+      <EmailCard />
       <section className="mt-8 rounded-lg border bg-card p-6 shadow-card">
         <h2 className="flex items-center gap-2 text-xl font-semibold"><Send className="h-5 w-5 text-accent" /> Telegram</h2>
         <p className="mt-1 text-sm text-muted-foreground">Get reminders on your phone, ask the Keeper anything, snap photos for advice, and log jobs with proof — all from Telegram.</p>
@@ -117,6 +119,55 @@ function ProfileCard() {
       <Button asChild variant="outline" className="mt-4">
         <a href="https://honest.money/dashboard/account" target="_blank" rel="noreferrer">Manage profile at HME <ExternalLink className="ml-1 h-4 w-4" /></a>
       </Button>
+    </section>
+  );
+}
+
+type EmailPrefs = { frequency: "off" | "daily" | "weekly" | "monthly"; weekday: number; hour: number; timezone: string; notify_due: boolean; notify_overdue: boolean; notify_low_balance: boolean };
+
+function EmailCard() {
+  const qc = useQueryClient();
+  const fetchP = useServerFn(getEmailPrefs);
+  const save = useServerFn(saveEmailPrefs);
+  const q = useQuery({ queryKey: ["email-prefs"], queryFn: () => fetchP() });
+  const p = q.data as EmailPrefs | undefined;
+  async function update(patch: Partial<EmailPrefs>) {
+    if (!p) return;
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || p.timezone;
+    try { await save({ data: { ...p, timezone: tz, ...patch } }); qc.invalidateQueries({ queryKey: ["email-prefs"] }); toast.success("Saved"); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't save"); }
+  }
+  const hourLabel = (h: number) => `${h % 12 || 12}:00 ${h < 12 ? "AM" : "PM"}`;
+  const sel = "mt-1 block w-full rounded-md border bg-background px-3 py-2 text-sm";
+  return (
+    <section className="mt-8 rounded-lg border bg-card p-6 shadow-card">
+      <h2 className="flex items-center gap-2 text-xl font-semibold"><Bell className="h-5 w-5 text-accent" /> Email reminders</h2>
+      <p className="mt-1 text-sm text-muted-foreground">One tidy summary of what's due, on your schedule. No daily nagging unless you ask for it.</p>
+      {!p ? <p className="mt-4 text-sm text-muted-foreground">Loading…</p> : (
+        <div className="mt-5 space-y-4">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div><Label htmlFor="freq">How often</Label>
+              <select id="freq" className={sel} value={p.frequency} onChange={(e) => void update({ frequency: e.target.value as EmailPrefs["frequency"] })}>
+                <option value="weekly">Once a week</option><option value="monthly">Once a month (the 1st)</option><option value="daily">Every day</option><option value="off">Never</option>
+              </select></div>
+            {p.frequency === "weekly" && <div><Label htmlFor="day">Day</Label>
+              <select id="day" className={sel} value={p.weekday} onChange={(e) => void update({ weekday: Number(e.target.value) })}>
+                {WEEKDAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+              </select></div>}
+            {p.frequency !== "off" && <div><Label htmlFor="hour">Time</Label>
+              <select id="hour" className={sel} value={p.hour} onChange={(e) => void update({ hour: Number(e.target.value) })}>
+                {Array.from({ length: 24 }, (_, h) => <option key={h} value={h}>{hourLabel(h)}</option>)}
+              </select></div>}
+          </div>
+          {p.frequency !== "off" && <>
+            <p className="text-xs text-muted-foreground">Times are in your time zone ({p.timezone.replace(/_/g, " ")}). Each email only arrives if there's something worth saying.</p>
+            {([["notify_overdue", "Overdue jobs"], ["notify_due", "Coming up soon"], ["notify_low_balance", "Low credits"]] as const).map(([k, label]) => (
+              <div key={k} className="flex items-center justify-between gap-4"><Label htmlFor={`e-${k}`}>{label}</Label>
+                <Switch id={`e-${k}`} checked={p[k]} onCheckedChange={(v) => void update({ [k]: v })} /></div>
+            ))}
+          </>}
+        </div>
+      )}
     </section>
   );
 }

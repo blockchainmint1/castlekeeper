@@ -85,6 +85,13 @@
       "when": 1794788827013,
       "tag": "0011_home_shares_and_transfers",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794790068173,
+      "tag": "0012_email_prefs",
+      "breakpoints": true
     }
   ]
 }
