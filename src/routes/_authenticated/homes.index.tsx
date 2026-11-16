@@ -12,7 +12,7 @@ import { PlanPicker } from "@/components/app/PlanPicker";
 import { AddressAutocomplete } from "@/components/app/AddressAutocomplete";
 
 export const Route = createFileRoute("/_authenticated/homes/")({ staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "My homes — Castle Keeper" }, { name: "description", content: "Your homes and their upkeep plans." }, { property: "og:title", content: "My homes — Castle Keeper" }, { property: "og:description", content: "Your homes and their upkeep plans." }] }),
+  head: () => ({ meta: [{ title: "My homes — Castle Keeper" }, { name: "description", content: "Your homes and their upkeep plans." }, { property: "og:title", content: "My homes — Castle Keeper" }, { property: "og:description", content: "Your homes and their upkeep plans." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Homes,
 });
 
@@ -37,14 +37,25 @@ function Homes() {
   }
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
+      <section className="mb-10">
+        <h1 className="text-3xl font-bold">Your realm</h1>
+        <div className="mt-4 grid gap-3">
+          {homes.data?.length === 0 && <p className="text-muted-foreground">No homes yet.</p>}
+          {homes.data?.map((h) => (
+            <Link key={h.id} to="/homes/$homeId" params={{ homeId: h.id }} className="flex items-center gap-3 rounded-lg border bg-card p-4 shadow-card hover:border-primary">
+              <Home className="h-5 w-5 shrink-0 text-accent" /><span className="min-w-0 break-words font-medium">{h.address}</span>
+            </Link>
+          ))}
+        </div>
+      </section>
       {showPlans && (
         <div className="mb-10">
-          <h1 className="text-3xl font-bold">Welcome to the realm</h1>
+          <h2 className="text-3xl font-bold">Welcome to the realm</h2>
           <p className="mb-4 mt-1 text-muted-foreground">Pick a plan, then <Link to="/wallet" className="underline">add some credits</Link> so the Keeper can get to work. You can change this any time from your treasury.</p>
           <PlanPicker returnPath="/homes" onSkip={skipPlans} />
         </div>
       )}
-      <h1 className="text-4xl font-bold">Claim your castle</h1>
+      <h2 className="text-4xl font-bold">Claim your castle</h2>
       <p className="mt-2 text-muted-foreground">We'll look up the listing and local conditions, then suggest what needs looking after.</p>
       <div className="mt-6 inline-flex rounded-lg border bg-card p-1" role="radiogroup" aria-label="Own or rent">
         {(["own", "rent"] as const).map((o) => (
@@ -58,15 +69,6 @@ function Homes() {
         <Button size="lg" disabled={busy} className="h-11">{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Surveying…</> : "Survey my castle"}</Button>
       </form>
       {busy && <SurveyProgress address={address} />}
-      <h2 className="mt-14 text-2xl font-bold">Your realm</h2>
-      <div className="mt-4 grid gap-3">
-        {homes.data?.length === 0 && <p className="text-muted-foreground">No homes yet.</p>}
-        {homes.data?.map((h) => (
-          <Link key={h.id} to="/homes/$homeId" params={{ homeId: h.id }} className="flex items-center gap-3 rounded-lg border bg-card p-4 shadow-card hover:border-primary">
-            <Home className="h-5 w-5 text-accent" /><span className="font-medium">{h.address}</span>
-          </Link>
-        ))}
-      </div>
     </main>
   );
 }
