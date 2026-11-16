@@ -16,13 +16,13 @@ const OPENERS = [
 type Turn = { role: "user" | "assistant"; text: string };
 
 export function KnightChat() {
-  const [turns, setTurns] = useState<Turn[]>([{ role: "assistant", text: OPENERS[0] }]);
+  const [turns, setTurns] = useState<Turn[]>([{ role: "assistant", text: OPENERS[0]! }]);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
 
-  useEffect(() => { setTurns([{ role: "assistant", text: OPENERS[Math.floor(Math.random() * OPENERS.length)] }]); }, []);
+  useEffect(() => { setTurns([{ role: "assistant", text: OPENERS[Math.floor(Math.random() * OPENERS.length)]! }]); }, []);
   useEffect(() => { box.current?.scrollTo({ top: box.current.scrollHeight, behavior: "smooth" }); }, [turns, busy]);
 
   async function send() {
