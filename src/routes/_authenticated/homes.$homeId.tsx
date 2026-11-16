@@ -20,6 +20,7 @@ import { Disclaimer } from "@/components/app/Disclaimer";
 import { LeasePanel } from "@/components/app/LeasePanel";
 import { FFPanel, SealButton, useSeals } from "@/components/app/FFPanel";
 import { LabelScanDialog, type ItemLite } from "@/components/app/LabelScanDialog";
+import { PlanProgress } from "@/components/app/PlanProgress";
 
 export const Route = createFileRoute("/_authenticated/homes/$homeId")({ staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Home plan — Castle Keeper" }, { name: "description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:title", content: "Home plan — Castle Keeper" }, { property: "og:description", content: "Upkeep plan, proof log and AI help for this home." }] }),
@@ -87,6 +88,7 @@ function HomePage() {
               </div>
               <Button onClick={makePlan} disabled={planning}>{planning ? <><Loader2 className="h-4 w-4 animate-spin" /> Building plan…</> : <><Sparkles className="h-4 w-4" /> {tasks.data?.length ? "Rebuild plan" : "Build my plan"}</>}</Button>
             </div>
+            {planning && <PlanProgress count={(items.data ?? []).filter((i) => i.included).length} />}
             <div className="grid gap-6 md:grid-cols-2">
               {grouped.map(([cat, list]) => (
                 <div key={cat} className="rounded-lg border bg-card p-5 shadow-card">
