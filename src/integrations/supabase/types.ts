@@ -571,6 +571,93 @@ export type Database = {
           },
         ]
       }
+      telegram_link_codes: {
+        Row: {
+          code: string
+          expires_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          expires_at: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          expires_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      telegram_links: {
+        Row: {
+          chat_enabled: boolean
+          chat_id: number
+          default_home_id: string | null
+          linked_at: string
+          notify_due: boolean
+          notify_low_balance: boolean
+          notify_overdue: boolean
+          user_id: string
+          username: string | null
+        }
+        Insert: {
+          chat_enabled?: boolean
+          chat_id: number
+          default_home_id?: string | null
+          linked_at?: string
+          notify_due?: boolean
+          notify_low_balance?: boolean
+          notify_overdue?: boolean
+          user_id: string
+          username?: string | null
+        }
+        Update: {
+          chat_enabled?: boolean
+          chat_id?: number
+          default_home_id?: string | null
+          linked_at?: string
+          notify_due?: boolean
+          notify_low_balance?: boolean
+          notify_overdue?: boolean
+          user_id?: string
+          username?: string | null
+        }
+        Relationships: []
+      }
+      telegram_notices: {
+        Row: {
+          key: string
+          sent_at: string
+          user_id: string
+        }
+        Insert: {
+          key: string
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          key?: string
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      telegram_updates: {
+        Row: {
+          created_at: string
+          update_id: number
+        }
+        Insert: {
+          created_at?: string
+          update_id: number
+        }
+        Update: {
+          created_at?: string
+          update_id?: number
+        }
+        Relationships: []
+      }
       txc_sweeps: {
         Row: {
           amount_txc: number

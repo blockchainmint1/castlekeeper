@@ -21,6 +21,7 @@ function Layout() {
           <nav className="flex items-center gap-4 text-sm">
             <Link to="/homes" className="text-muted-foreground hover:text-foreground">My homes</Link>
             <Link to="/wallet" className="text-muted-foreground hover:text-foreground">Treasury</Link>
+            <Link to="/settings" className="text-muted-foreground hover:text-foreground">Settings</Link>
             <Button variant="ghost" size="sm" onClick={() => { try { localStorage.setItem("hm-signed-out", "1"); } catch { /* ignore */ } supabase.auth.signOut(); }}>Sign out</Button>
           </nav>
         </div>

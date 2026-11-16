@@ -17,6 +17,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SsoRouteImport } from './routes/sso'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authenticated/admin.billing'
 import { Route as AuthenticatedHomesIndexRouteImport } from './routes/_authenticated/homes.index'
@@ -24,6 +25,8 @@ import { Route as AuthenticatedHomesHomeIdRouteImport } from './routes/_authenti
 import { Route as AuthenticatedHomesHomeIdReportRouteImport } from './routes/_authenticated/homes_.$homeId.report'
 import { Route as ApiPublicBillingPollRouteImport } from './routes/api/public/billing/poll'
 import { Route as ApiPublicPaymentsWebhookRouteImport } from './routes/api/public/payments/webhook'
+import { Route as ApiPublicTelegramRemindRouteImport } from './routes/api/public/telegram/remind'
+import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +67,11 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
   id: '/wallet',
   path: '/wallet',
@@ -103,6 +111,17 @@ const ApiPublicPaymentsWebhookRoute =
     path: '/api/public/payments/webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicTelegramRemindRoute = ApiPublicTelegramRemindRouteImport.update({
+  id: '/api/public/telegram/remind',
+  path: '/api/public/telegram/remind',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTelegramWebhookRoute =
+  ApiPublicTelegramWebhookRouteImport.update({
+    id: '/api/public/telegram/webhook',
+    path: '/api/public/telegram/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -112,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/privacy': typeof PrivacyRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
@@ -119,6 +139,8 @@ export interface FileRoutesByFullPath {
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
   '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/telegram/remind': typeof ApiPublicTelegramRemindRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -128,6 +150,7 @@ export interface FileRoutesByTo {
   '/privacy': typeof PrivacyRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
+  '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
@@ -135,6 +158,8 @@ export interface FileRoutesByTo {
   '/homes/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
   '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/telegram/remind': typeof ApiPublicTelegramRemindRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -146,6 +171,7 @@ export interface FileRoutesById {
   '/privacy': typeof PrivacyRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
+  '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/_authenticated/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/_authenticated/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
@@ -153,6 +179,8 @@ export interface FileRoutesById {
   '/_authenticated/homes_/$homeId/report': typeof AuthenticatedHomesHomeIdReportRoute
   '/api/public/billing/poll': typeof ApiPublicBillingPollRoute
   '/api/public/payments/webhook': typeof ApiPublicPaymentsWebhookRoute
+  '/api/public/telegram/remind': typeof ApiPublicTelegramRemindRoute
+  '/api/public/telegram/webhook': typeof ApiPublicTelegramWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -164,6 +192,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sso'
     | '/terms'
+    | '/settings'
     | '/wallet'
     | '/admin/billing'
     | '/homes/$homeId'
@@ -171,6 +200,8 @@ export interface FileRouteTypes {
     | '/homes/$homeId/report'
     | '/api/public/billing/poll'
     | '/api/public/payments/webhook'
+    | '/api/public/telegram/remind'
+    | '/api/public/telegram/webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -180,6 +211,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sso'
     | '/terms'
+    | '/settings'
     | '/wallet'
     | '/admin/billing'
     | '/homes/$homeId'
@@ -187,6 +219,8 @@ export interface FileRouteTypes {
     | '/homes/$homeId/report'
     | '/api/public/billing/poll'
     | '/api/public/payments/webhook'
+    | '/api/public/telegram/remind'
+    | '/api/public/telegram/webhook'
   id:
     | '__root__'
     | '/'
@@ -197,6 +231,7 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/sso'
     | '/terms'
+    | '/_authenticated/settings'
     | '/_authenticated/wallet'
     | '/_authenticated/admin/billing'
     | '/_authenticated/homes/$homeId'
@@ -204,6 +239,8 @@ export interface FileRouteTypes {
     | '/_authenticated/homes_/$homeId/report'
     | '/api/public/billing/poll'
     | '/api/public/payments/webhook'
+    | '/api/public/telegram/remind'
+    | '/api/public/telegram/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -217,6 +254,8 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiPublicBillingPollRoute: typeof ApiPublicBillingPollRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
+  ApiPublicTelegramRemindRoute: typeof ApiPublicTelegramRemindRoute
+  ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -277,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/settings': {
+      id: '/_authenticated/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthenticatedSettingsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/wallet': {
       id: '/_authenticated/wallet'
       path: '/wallet'
@@ -326,10 +372,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPaymentsWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/telegram/remind': {
+      id: '/api/public/telegram/remind'
+      path: '/api/public/telegram/remind'
+      fullPath: '/api/public/telegram/remind'
+      preLoaderRoute: typeof ApiPublicTelegramRemindRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/telegram/webhook': {
+      id: '/api/public/telegram/webhook'
+      path: '/api/public/telegram/webhook'
+      fullPath: '/api/public/telegram/webhook'
+      preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
   AuthenticatedAdminBillingRoute: typeof AuthenticatedAdminBillingRoute
   AuthenticatedHomesHomeIdRoute: typeof AuthenticatedHomesHomeIdRoute
@@ -338,6 +399,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
   AuthenticatedAdminBillingRoute: AuthenticatedAdminBillingRoute,
   AuthenticatedHomesHomeIdRoute: AuthenticatedHomesHomeIdRoute,
@@ -360,6 +422,8 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiPublicBillingPollRoute: ApiPublicBillingPollRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
+  ApiPublicTelegramRemindRoute: ApiPublicTelegramRemindRoute,
+  ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
