@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Castle Keeper rules
+- CustomizeHome saves optional property features and details through the existing owner-scoped browser home_items client; rebuilding uses the existing plan function explicitly, so saving alone never rewrites the maintenance schedule or proof log.
 - Maintenance plan display groups tasks by exact saved recurrence with the pure plan-sections helper and a separate MaintenancePlan view; professional advice remains on each task and grouping never alters due dates or records. Current recurrence storage/scheduling supports whole months only, so never relabel monthly work as daily or weekly.
 - Maintenance proof (log_entries, log_media, storage objects) is append-only: no update/delete grants or policies, so records stay trustworthy for warranty companies.
 - AI calls live in src/lib/ai.server.ts and are only invoked from requireSupabaseAuth server functions in src/lib/home.functions.ts; the address lookup is a two-step web-search research call then strict json_schema structuring.

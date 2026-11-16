@@ -1,4 +1,5 @@
 # Castle Keeper roadmap
+- [x] Add step 3 Customize with optional features, details, custom items and explicit save/update-plan controls.
 - [x] Show prominent task frequency and regroup the plan by exact saved recurrence, keeping daily/weekly empty rather than inventing tasks.
 - [x] Break the maintenance plan into explained, expandable sections without changing task dates or records.
 - [x] Address → AI home profile (real listing data) → select/deselect systems

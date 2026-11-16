@@ -21,6 +21,7 @@ import { FFPanel, SealButton, useSeals } from "@/components/app/FFPanel";
 import { LabelScanDialog, type ItemLite } from "@/components/app/LabelScanDialog";
 import { PlanProgress } from "@/components/app/PlanProgress";
 import { MaintenancePlan } from "@/components/app/MaintenancePlan";
+import { CustomizeHome } from "@/components/app/CustomizeHome";
 
 export const Route = createFileRoute("/_authenticated/homes/$homeId")({ staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Home plan — Castle Keeper" }, { name: "description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:title", content: "Home plan — Castle Keeper" }, { property: "og:description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -78,13 +79,13 @@ function HomePage() {
       </section>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
 
           <TabsContent value="parts" className="mt-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold">Part 1 · The Basics</h2>
-                <p className="text-muted-foreground">These are all the normal things we think your home has, or could have — turn off anything it doesn't. You can add more of your own items on the next step.</p>
+                <p className="text-muted-foreground">These are all the normal things we think your home has, or could have — turn off anything it doesn't. Add any extras in step 3 · Customize.</p>
               </div>
               <Button onClick={makePlan} disabled={planning}>{planning ? <><Loader2 className="h-4 w-4 animate-spin" /> Building plan…</> : <><Sparkles className="h-4 w-4" /> {tasks.data?.length ? "Rebuild plan" : "Build my plan"}</>}</Button>
             </div>
@@ -110,7 +111,13 @@ function HomePage() {
               <Button asChild variant="outline"><Link to="/homes/$homeId/report" params={{ homeId }}><FileText className="h-4 w-4" /> Warranty proof report</Link></Button>
             </div>
             <MaintenancePlan tasks={tasks.data ?? []} today={today} onDone={(t) => { setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} />
+            <div className="mt-6"><Button variant="outline" onClick={() => setTab("customize")}><Plus className="h-4 w-4" />3 · Customize — what did we miss?</Button></div>
             <div className="mt-6"><Disclaimer compact /></div>
+          </TabsContent>
+
+          <TabsContent value="customize" className="mt-6">
+            <CustomizeHome homeId={homeId} items={items.data ?? []} planning={planning} onBuild={makePlan} />
+            {planning && <div className="mt-6"><PlanProgress count={(items.data ?? []).filter((i) => i.included).length} /></div>}
           </TabsContent>
 
           <TabsContent value="log" className="mt-6">
