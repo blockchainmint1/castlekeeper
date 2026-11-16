@@ -110,7 +110,6 @@ function HomePage() {
               <p className="text-muted-foreground">{tasks.data?.length ? `${tasks.data.length} tasks, soonest first.` : "No plan yet — build one from the Parts tab."}</p>
               <Button asChild variant="outline"><Link to="/homes/$homeId/report" params={{ homeId }}><FileText className="h-4 w-4" /> Warranty proof report</Link></Button>
             </div>
-            <SharePanel homeId={homeId} />
             <div className="grid gap-3">
               {tasks.data?.map((t) => { const s = dueStatus(t.next_due, today); return (
                 <div key={t.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card sm:flex-row sm:items-center">
@@ -145,6 +144,11 @@ function HomePage() {
                   {e.notes && <p className="mt-1 text-sm text-muted-foreground">{e.notes}</p>}
                   {e.log_media.map((m) => <div key={m.id}><MediaRow id={m.id} mime={m.mime} sha={m.sha256} /><SealButton mediaId={m.id} homeId={homeId} linked={!!home.data?.ff_asset_id} seal={seals.data?.find((x) => x.media_id === m.id)} /></div>)}
                 </div>))}
+            </div>
+            <div className="mt-8">
+              <h3 className="mb-1 text-lg font-semibold">Put your records to work</h3>
+              <p className="mb-4 text-sm text-muted-foreground">Once you've built up some proof, share it with your warranty company — or hand the whole castle file to a buyer when you sell.</p>
+              <SharePanel homeId={homeId} />
             </div>
           </TabsContent>
 
