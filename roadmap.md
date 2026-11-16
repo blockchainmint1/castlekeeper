@@ -1,4 +1,5 @@
 # Castle Keeper roadmap
+- [x] Add Contracts & providers home tab with provider details, agreement dates and optional files; verify and prepare auditor handoff.
 - [x] Enforce Free 1 / Monthly 3 / Yearly unlimited property limits, display allowances, test and prepare audit.
 - [x] Add a private home File cabinet for general documents, categories and notes; verify upload/download and provide auditor handoff.
 - [x] Add Service & receipts section with system selection, repair details, invoice/cost and private PDF/photo/video proof uploads.

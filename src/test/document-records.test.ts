@@ -1,6 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { isCabinetRecord, isCabinetFile } from "@/lib/document-records";
+import { isCabinetRecord, isCabinetFile, isProviderRecord } from "@/lib/document-records";
 describe("home file cabinet", () => {
+  it("provider contracts remain private cabinet records, not completed maintenance", () => {
+    const title = "Document — Contracts & providers: Pest company";
+    expect(isProviderRecord(title)).toBe(true);
+    expect(isCabinetRecord(title)).toBe(true);
+    expect(isProviderRecord("Service — Pest company: treatment")).toBe(false);
+  });
   it("distinguishes private cabinet records from shareable maintenance proof", () => {
     expect(isCabinetRecord("Document — Receipts: Roof invoice")).toBe(true);
     expect(isCabinetRecord("Service — Roof: Repair")).toBe(false);

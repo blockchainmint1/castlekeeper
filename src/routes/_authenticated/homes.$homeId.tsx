@@ -84,7 +84,7 @@ function HomePage() {
       </section>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Tasks</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="service">Service & receipts</TabsTrigger><TabsTrigger value="documents">File cabinet</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Tasks</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="service">Service & receipts</TabsTrigger><TabsTrigger value="providers">Contracts & providers</TabsTrigger><TabsTrigger value="documents">File cabinet</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
 
           <TabsContent value="parts" className="mt-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -130,6 +130,7 @@ function HomePage() {
             <div className="grid gap-3">{!(entries.data ?? []).some((e) => e.title.startsWith("Service — ")) && <p className="text-muted-foreground">No service records yet.</p>}{entries.data?.filter((e) => e.title.startsWith("Service — ")).map((e) => <div key={e.id} className="rounded-lg border bg-card p-4"><div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{e.title.slice(10)}</h3><span className="text-sm text-muted-foreground">{e.performed_on}</span></div>{e.performed_by && <p className="mt-1 text-sm">Service provider: {e.performed_by}</p>}<p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{e.notes}</p>{e.log_media.map((m) => <MediaRow key={m.id} id={m.id} mime={m.mime} sha={m.sha256} />)}</div>)}</div>
           </TabsContent>
 
+          <TabsContent value="providers" className="mt-6"><FileCabinet homeId={homeId} entries={entries.data ?? []} providers /></TabsContent>
           <TabsContent value="documents" className="mt-6"><FileCabinet homeId={homeId} entries={entries.data ?? []} /></TabsContent>
           <TabsContent value="log" className="mt-6">
             <div className="mb-4 flex justify-between"><p className="text-muted-foreground">Permanent records with fingerprinted photos and videos.</p>

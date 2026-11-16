@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Castle Keeper rules
+- Provider relationships are permanent Contracts & providers cabinet filings with optional attachments and contact/term details in notes; they inherit cabinet privacy and never schedule work or renewal alerts automatically.
 - Property limits are enforced by a serialized homes insert/owner-change trigger; my_property_allowance exposes only the caller's quota and is checked before AI surveys and transfer claims, so direct writes cannot bypass plan allowances and existing homes survive downgrades.
 - File cabinet documents reuse append-only log_entries/log_media with a Document title prefix; exclude these entries from public warranty shares and the proof-log view, so general household paperwork stays private while following the home on sale.
 - Service records reuse append-only log_entries/log_media with a Service title prefix and system/status/invoice details in notes; PDF receipts render as signed file links, and service logging never automatically completes recurring tasks.
