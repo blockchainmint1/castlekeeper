@@ -2,8 +2,8 @@ import { AwsClient } from "aws4fetch";
 
 /** Sends one email through Amazon SES (v2 API). Needs AWS_SES_* secrets plus AWS_SES_FROM (a verified sender). */
 export async function sendEmail(to: string, subject: string, text: string, html: string) {
-  const region = process.env.AWS_SES_REGION, from = process.env.AWS_SES_FROM;
-  const id = process.env.AWS_SES_ACCESS_KEY_ID, secret = process.env.AWS_SES_SECRET_ACCESS_KEY;
+  const region = process.env["AWS_SES_REGION"], from = process.env["AWS_SES_FROM"];
+  const id = process.env["AWS_SES_ACCESS_KEY_ID"], secret = process.env["AWS_SES_SECRET_ACCESS_KEY"];
   if (!region || !from || !id || !secret) throw new Error("Email sending isn't configured (AWS_SES_FROM missing?)");
   const aws = new AwsClient({ accessKeyId: id, secretAccessKey: secret, region, service: "ses" });
   const res = await aws.fetch(`https://email.${region}.amazonaws.com/v2/email/outbound-emails`, {

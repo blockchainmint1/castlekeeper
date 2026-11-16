@@ -8,7 +8,7 @@ export function localParts(now: Date, timezone: string) {
   let tz = timezone;
   try { new Intl.DateTimeFormat("en-US", { timeZone: tz }); } catch { tz = "America/Chicago"; }
   const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: tz, weekday: "short", day: "numeric", hour: "numeric", hourCycle: "h23" }).formatToParts(now).map((x) => [x.type, x.value]));
-  return { weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p.weekday!), day: Number(p.day), hour: Number(p.hour) % 24 };
+  return { weekday: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(p["weekday"]!), day: Number(p["day"]), hour: Number(p["hour"]) % 24 };
 }
 
 /** Checked hourly: send when the member's local day/hour matches and we haven't sent recently. */
