@@ -1,13 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Home, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { analyzeAddress } from "@/lib/home.functions";
 import { Button } from "@/components/ui/button";
 import { SurveyProgress } from "@/components/app/SurveyProgress";
+import { PlanPicker } from "@/components/app/PlanPicker";
 import { AddressAutocomplete } from "@/components/app/AddressAutocomplete";
 
 export const Route = createFileRoute("/_authenticated/homes/")({
@@ -20,6 +21,9 @@ function Homes() {
   const analyze = useServerFn(analyzeAddress);
   const [address, setAddress] = useState("");
   const [busy, setBusy] = useState(false);
+  const [showPlans, setShowPlans] = useState(false);
+  useEffect(() => { setShowPlans(localStorage.getItem("ck_plan_prompt_done") !== "1"); }, []);
+  const skipPlans = () => { localStorage.setItem("ck_plan_prompt_done", "1"); setShowPlans(false); };
   const [occupancy, setOccupancy] = useState<"own" | "rent">("own");
   const homes = useQuery({ queryKey: ["homes"], queryFn: async () => (await supabase.from("homes").select("id,address,created_at").order("created_at", { ascending: false })).data ?? [] });
 
@@ -33,6 +37,13 @@ function Homes() {
   }
   return (
     <main className="mx-auto max-w-4xl px-6 py-12">
+      {showPlans && (
+        <div className="mb-10">
+          <h1 className="text-3xl font-bold">Welcome to the realm</h1>
+          <p className="mb-4 mt-1 text-muted-foreground">Pick a plan, then <Link to="/wallet" className="underline">add some credits</Link> so the Keeper can get to work. You can change this any time from your treasury.</p>
+          <PlanPicker returnPath="/homes" onSkip={skipPlans} />
+        </div>
+      )}
       <h1 className="text-4xl font-bold">Claim your castle</h1>
       <p className="mt-2 text-muted-foreground">We'll look up the listing and local conditions, then suggest what needs looking after.</p>
       <div className="mt-6 inline-flex rounded-lg border bg-card p-1" role="radiogroup" aria-label="Own or rent">

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { UsageCheckout } from "@/components/app/UsageCheckout";
+import { PlanPicker } from "@/components/app/PlanPicker";
 import { PaymentTestModeBanner } from "@/components/app/PaymentTestModeBanner";
 
 export const Route = createFileRoute("/_authenticated/wallet")({
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/wallet")({
 });
 
 const LABEL: Record<string, string> = { deposit: "TXC deposit", grant: "Welcome TXC", purchase: "Card top-up" };
-const FEATURE: Record<string, string> = { address_survey: "Castle survey", build_plan: "Upkeep plan", helper: "Asked the Keeper", helper_photo: "Photo help", label_scan: "Label scan", home_plan: "Monthly home plan" };
+const FEATURE: Record<string, string> = { address_survey: "Castle survey", build_plan: "Upkeep plan", helper: "Asked the Keeper", helper_photo: "Photo help", label_scan: "Label scan", home_plan: "Monthly home plan", storage: "Stored a proof file", lease: "Read the lease" };
 const PACKS = [{ id: "usage_10", usd: 10 }, { id: "usage_25", usd: 25 }, { id: "usage_50", usd: 50 }] as const;
 type PackId = (typeof PACKS)[number]["id"];
 const STATUS: Record<string, string> = { pending: "Processing", paid_out: "Added to your coffers", payout_failed: "Processing — retrying shortly", test_only: "Test purchase (no coins sent)" };
@@ -51,6 +52,8 @@ function WalletPage() {
             <div><div className="text-xs uppercase text-muted-foreground">Monthly plan per home</div><div className="text-3xl font-bold">{data.homeMonthUsd > 0 ? `$${data.homeMonthUsd.toFixed(2)}` : "Free"}</div><div className="text-sm text-muted-foreground">Paid in TXC at market</div></div>
             {data.available < data.lowBalanceTxc && <p className="text-sm text-destructive sm:col-span-3">The coffers are running low, I'm afraid. Top up to keep the Keeper on duty.</p>}
           </section>
+
+          <PlanPicker returnPath="/wallet" />
 
           <section className="rounded-lg border bg-card p-6 shadow-card">
             <h2 className="flex items-center gap-2 text-xl font-semibold"><Coins className="h-5 w-5 text-accent" /> Deposit TXC</h2>

@@ -9,7 +9,7 @@ export const createUsageCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z.object({
-      priceId: z.enum(["usage_10", "usage_25", "usage_50"]),
+      priceId: z.enum(["usage_10", "usage_25", "usage_50", "member_monthly", "member_yearly"]),
       environment: z.enum(["sandbox", "live"]),
       returnUrl: z.string().url(),
     }).parse(d),
@@ -44,13 +44,14 @@ export const createUsageCheckout = createServerFn({ method: "POST" })
         customerId = (await stripe.customers.create({ ...(email && { email }), metadata: { userId } })).id;
       }
 
+      const recurring = price.type === "recurring";
       const session = await stripe.checkout.sessions.create({
         line_items: [{ price: price.id, quantity: 1 }],
-        mode: "payment",
+        mode: recurring ? "subscription" : "payment",
         ui_mode: "embedded_page",
         return_url: data.returnUrl,
         customer: customerId,
-        payment_intent_data: { description: product.name },
+        ...(recurring ? { subscription_data: { metadata: { userId } } } : { payment_intent_data: { description: product.name } }),
         // Plain Stripe checkout (not sold through Link): tax calculated & collected only.
         // The test account has no head-office tax address, so tax runs in live only.
         ...(data.environment === "live" && {
@@ -63,4 +64,19 @@ export const createUsageCheckout = createServerFn({ method: "POST" })
     } catch (error) {
       return { error: getStripeErrorMessage(error) };
     }
+  });
+
+export const createPortalSession = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ environment: z.enum(["sandbox", "live"]), returnUrl: z.string().url() }).parse(d))
+  .handler(async ({ data, context }): Promise<{ url: string } | { error: string }> => {
+    const { data: sub } = await context.supabase.from("subscriptions").select("stripe_customer_id")
+      .eq("user_id", context.userId).eq("environment", data.environment)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (!sub?.stripe_customer_id) return { error: "No membership found." };
+    const { createStripeClient, getStripeErrorMessage } = await import("@/lib/stripe.server");
+    try {
+      const portal = await createStripeClient(data.environment).billingPortal.sessions.create({ customer: sub.stripe_customer_id, return_url: data.returnUrl });
+      return { url: portal.url };
+    } catch (e) { return { error: getStripeErrorMessage(e) }; }
   });

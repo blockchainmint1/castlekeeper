@@ -89,3 +89,28 @@ export const scanNow = createServerFn({ method: "POST" })
     const plans = await w.chargeHomePlans();
     return { ...scan, plans: plans.charged, settle: await w.settleCharges() };
   });
+
+export const chargeMediaStorage = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ mediaId: z.string().uuid() }).parse(d))
+  .handler(async ({ data, context }) => {
+    // RLS: the caller can only read their own media rows.
+    const { data: m } = await context.supabase.from("log_media").select("id, size_bytes, log_entries(home_id)").eq("id", data.mediaId).maybeSingle();
+    if (!m) return { ok: false };
+    const w = await import("@/lib/txc-wallet.server");
+    const homeId = (m.log_entries as { home_id: string } | null)?.home_id ?? null;
+    await w.chargeStorage(context.userId, m.id, homeId, Number(m.size_bytes));
+    return { ok: true };
+  });
+
+export const getMyMembership = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ environment: z.enum(["sandbox", "live"]) }).parse(d))
+  .handler(async ({ data, context }) => {
+    const { membershipActive } = await import("@/lib/billing-rules");
+    const { data: s } = await context.supabase.from("subscriptions")
+      .select("price_id, status, current_period_end, cancel_at_period_end")
+      .eq("user_id", context.userId).eq("environment", data.environment)
+      .order("created_at", { ascending: false }).limit(1).maybeSingle();
+    return { active: membershipActive(s), sub: s };
+  });

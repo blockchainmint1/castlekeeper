@@ -498,3 +498,19 @@ export async function retryCardPayouts(): Promise<{ attempted: number }> {
   for (const r of data ?? []) await payoutPurchase(r.id);
   return { attempted: data?.length ?? 0 };
 }
+
+/** One-time storage fee for an uploaded proof file. Idempotent per file. Never throws. */
+export async function chargeStorage(userId: string, mediaId: string, homeId: string | null, bytes: number) {
+  try {
+    if (!seedConfigured()) return;
+    if (await isAdmin(userId)) return;
+    const { storageCostUsd } = await import("@/lib/billing-rules");
+    const cost = storageCostUsd(bytes);
+    if (cost <= 0) return;
+    const { usd: rate } = await getLiveTxcPrice();
+    const db = await admin();
+    await db.from("credit_ledger").insert({ user_id: userId, kind: "charge", txc: -usdToTxc(cost, rate), usd: cost, usd_rate: rate, home_id: homeId, feature: "storage", notes: `media:${mediaId}` });
+  } catch (e) {
+    console.error("chargeStorage failed", e);
+  }
+}

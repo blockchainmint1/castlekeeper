@@ -42,3 +42,17 @@ export function canUseAi(availableTxc: number, rate: number, graceUsd = 1) {
 export function planPeriod(d: Date) {
   return d.toISOString().slice(0, 7);
 }
+
+/** Record storage: one-time fee per file, priced to cover ~5 years of storage with markup. */
+export const STORAGE_USD_PER_GB = 4;
+export function storageCostUsd(bytes: number) {
+  return (Math.max(0, bytes) / 1_073_741_824) * STORAGE_USD_PER_GB;
+}
+
+/** Membership is active while paid/trialing, or cancelled but still inside the paid period. */
+export function membershipActive(s: { status: string; current_period_end: string | null } | null, now = Date.now()) {
+  if (!s) return false;
+  const end = s.current_period_end ? new Date(s.current_period_end).getTime() : null;
+  if (["active", "trialing", "past_due"].includes(s.status)) return end === null || end > now;
+  return s.status === "canceled" && end !== null && end > now;
+}

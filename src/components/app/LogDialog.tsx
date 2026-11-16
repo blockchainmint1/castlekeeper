@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Camera, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { chargeMediaStorage } from "@/lib/billing.functions";
 import { sha256File } from "@/lib/fingerprint";
 import { nextDueAfter } from "@/lib/schedule";
 import { todayISO } from "@/lib/dates";
@@ -38,8 +39,9 @@ export function LogDialog({ open, onOpenChange, homeId, task }: { open: boolean;
         const path = `${uid}/${entry.id}/${sha.slice(0, 16)}-${safe}`;
         const up = await supabase.storage.from("maintenance-media").upload(path, f, { contentType: f.type });
         if (up.error) throw up.error;
-        const m = await supabase.from("log_media").insert({ entry_id: entry.id, path, mime: f.type || "application/octet-stream", size_bytes: f.size, sha256: sha, user_id: uid });
+        const m = await supabase.from("log_media").insert({ entry_id: entry.id, path, mime: f.type || "application/octet-stream", size_bytes: f.size, sha256: sha, user_id: uid }).select("id").single();
         if (m.error) throw m.error;
+        await chargeMediaStorage({ data: { mediaId: m.data.id } }).catch(() => {});
       }
       if (task) await supabase.from("tasks").update({ last_done: date, next_due: nextDueAfter(date, task.frequency_months) }).eq("id", task.id);
       toast.success("Logged — this record is now permanent.");

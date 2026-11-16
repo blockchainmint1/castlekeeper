@@ -15,6 +15,7 @@ export function Footer() {
           </a>
         </p>
         <nav className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-2" aria-label="Legal">
+          <Link to="/pricing" className="hover:text-foreground">Pricing</Link>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
           <Link to="/privacy" className="hover:text-foreground">Privacy</Link>
           <Link to="/manifesto" className="hover:text-foreground">Manifesto</Link>
