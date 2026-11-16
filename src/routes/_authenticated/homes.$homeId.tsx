@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, Camera, ExternalLink, FileText, Fingerprint, Loader2, Plus, ShieldCheck, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { buildPlan } from "@/lib/home.functions";
+import { signMedia } from "@/lib/share.functions";
+import { SharePanel } from "@/components/app/SharePanel";
 import { complianceScore, dueStatus, frequencyLabel } from "@/lib/schedule";
 import { todayISO } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
@@ -103,6 +105,7 @@ function HomePage() {
               <p className="text-muted-foreground">{tasks.data?.length ? `${tasks.data.length} tasks, soonest first.` : "No plan yet — build one from the Parts tab."}</p>
               <Button asChild variant="outline"><Link to="/homes/$homeId/report" params={{ homeId }}><FileText className="h-4 w-4" /> Warranty proof report</Link></Button>
             </div>
+            <SharePanel homeId={homeId} />
             <div className="grid gap-3">
               {tasks.data?.map((t) => { const s = dueStatus(t.next_due, today); return (
                 <div key={t.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card sm:flex-row sm:items-center">
@@ -135,7 +138,7 @@ function HomePage() {
                   <div className="flex justify-between"><span className="font-semibold">{e.title}</span><span className="text-sm text-muted-foreground">{e.performed_on}</span></div>
                   {e.performed_by && <div className="text-sm">By {e.performed_by}</div>}
                   {e.notes && <p className="mt-1 text-sm text-muted-foreground">{e.notes}</p>}
-                  {e.log_media.map((m) => <div key={m.id}><MediaRow path={m.path} mime={m.mime} sha={m.sha256} /><SealButton mediaId={m.id} homeId={homeId} linked={!!home.data?.ff_asset_id} seal={seals.data?.find((x) => x.media_id === m.id)} /></div>)}
+                  {e.log_media.map((m) => <div key={m.id}><MediaRow id={m.id} mime={m.mime} sha={m.sha256} /><SealButton mediaId={m.id} homeId={homeId} linked={!!home.data?.ff_asset_id} seal={seals.data?.find((x) => x.media_id === m.id)} /></div>)}
                 </div>))}
             </div>
           </TabsContent>
@@ -157,8 +160,9 @@ function HomePage() {
   );
 }
 
-function MediaRow({ path, mime, sha }: { path: string; mime: string; sha: string }) {
-  const url = useQuery({ queryKey: ["signed", path], staleTime: 50 * 60_000, queryFn: async () => (await supabase.storage.from("maintenance-media").createSignedUrl(path, 3600)).data?.signedUrl });
+function MediaRow({ id, mime, sha }: { id: string; mime: string; sha: string }) {
+  const sign = useServerFn(signMedia);
+  const url = useQuery({ queryKey: ["signed", id], staleTime: 50 * 60_000, queryFn: async () => (await sign({ data: { mediaId: id } })).url });
   return (
     <div className="mt-3 flex items-center gap-3">
       {url.data && (mime.startsWith("video") ? <video src={url.data} controls className="h-24 rounded" /> : <a href={url.data} target="_blank" rel="noreferrer"><img src={url.data} alt="Maintenance proof" className="h-24 w-24 rounded object-cover" /></a>)}

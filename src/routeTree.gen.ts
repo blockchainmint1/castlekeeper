@@ -19,6 +19,8 @@ import { Route as SsoRouteImport } from './routes/sso'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
+import { Route as ShareTokenRouteImport } from './routes/share.$token'
+import { Route as TransferTokenRouteImport } from './routes/transfer.$token'
 import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authenticated/admin.billing'
 import { Route as AuthenticatedHomesIndexRouteImport } from './routes/_authenticated/homes.index'
 import { Route as AuthenticatedHomesHomeIdRouteImport } from './routes/_authenticated/homes.$homeId'
@@ -77,6 +79,16 @@ const AuthenticatedWalletRoute = AuthenticatedWalletRouteImport.update({
   path: '/wallet',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ShareTokenRoute = ShareTokenRouteImport.update({
+  id: '/share/$token',
+  path: '/share/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransferTokenRoute = TransferTokenRouteImport.update({
+  id: '/transfer/$token',
+  path: '/transfer/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminBillingRoute =
   AuthenticatedAdminBillingRouteImport.update({
     id: '/admin/billing',
@@ -133,6 +145,8 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
+  '/share/$token': typeof ShareTokenRoute
+  '/transfer/$token': typeof TransferTokenRoute
   '/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
   '/homes/': typeof AuthenticatedHomesIndexRoute
@@ -152,6 +166,8 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
+  '/share/$token': typeof ShareTokenRoute
+  '/transfer/$token': typeof TransferTokenRoute
   '/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
   '/homes': typeof AuthenticatedHomesIndexRoute
@@ -173,6 +189,8 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
+  '/share/$token': typeof ShareTokenRoute
+  '/transfer/$token': typeof TransferTokenRoute
   '/_authenticated/admin/billing': typeof AuthenticatedAdminBillingRoute
   '/_authenticated/homes/$homeId': typeof AuthenticatedHomesHomeIdRoute
   '/_authenticated/homes/': typeof AuthenticatedHomesIndexRoute
@@ -194,6 +212,8 @@ export interface FileRouteTypes {
     | '/terms'
     | '/settings'
     | '/wallet'
+    | '/share/$token'
+    | '/transfer/$token'
     | '/admin/billing'
     | '/homes/$homeId'
     | '/homes/'
@@ -213,6 +233,8 @@ export interface FileRouteTypes {
     | '/terms'
     | '/settings'
     | '/wallet'
+    | '/share/$token'
+    | '/transfer/$token'
     | '/admin/billing'
     | '/homes/$homeId'
     | '/homes'
@@ -233,6 +255,8 @@ export interface FileRouteTypes {
     | '/terms'
     | '/_authenticated/settings'
     | '/_authenticated/wallet'
+    | '/share/$token'
+    | '/transfer/$token'
     | '/_authenticated/admin/billing'
     | '/_authenticated/homes/$homeId'
     | '/_authenticated/homes/'
@@ -252,6 +276,8 @@ export interface RootRouteChildren {
   PrivacyRoute: typeof PrivacyRoute
   SsoRoute: typeof SsoRoute
   TermsRoute: typeof TermsRoute
+  ShareTokenRoute: typeof ShareTokenRoute
+  TransferTokenRoute: typeof TransferTokenRoute
   ApiPublicBillingPollRoute: typeof ApiPublicBillingPollRoute
   ApiPublicPaymentsWebhookRoute: typeof ApiPublicPaymentsWebhookRoute
   ApiPublicTelegramRemindRoute: typeof ApiPublicTelegramRemindRoute
@@ -329,6 +355,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/wallet'
       preLoaderRoute: typeof AuthenticatedWalletRouteImport
       parentRoute: typeof AuthenticatedRoute
+    }
+    '/share/$token': {
+      id: '/share/$token'
+      path: '/share/$token'
+      fullPath: '/share/$token'
+      preLoaderRoute: typeof ShareTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transfer/$token': {
+      id: '/transfer/$token'
+      path: '/transfer/$token'
+      fullPath: '/transfer/$token'
+      preLoaderRoute: typeof TransferTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/_authenticated/admin/billing': {
       id: '/_authenticated/admin/billing'
@@ -420,6 +460,8 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacyRoute: PrivacyRoute,
   SsoRoute: SsoRoute,
   TermsRoute: TermsRoute,
+  ShareTokenRoute: ShareTokenRoute,
+  TransferTokenRoute: TransferTokenRoute,
   ApiPublicBillingPollRoute: ApiPublicBillingPollRoute,
   ApiPublicPaymentsWebhookRoute: ApiPublicPaymentsWebhookRoute,
   ApiPublicTelegramRemindRoute: ApiPublicTelegramRemindRoute,

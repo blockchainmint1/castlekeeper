@@ -27,7 +27,10 @@ function SsoReturn() {
       if (e) ({ error: e } = await supabase.auth.verifyOtp({ token_hash: r.tokenHash, type: "email" }));
       if (e) { setError("Sign-in failed. Please try again."); return; }
       try { localStorage.removeItem("hm-signed-out"); } catch { /* ignore */ }
-      navigate({ to: "/homes", replace: true });
+      let pending: string | null = null;
+      try { pending = localStorage.getItem("ck_pending_transfer"); } catch { /* ignore */ }
+      if (pending) navigate({ to: "/transfer/$token", params: { token: pending }, replace: true });
+      else navigate({ to: "/homes", replace: true });
     })();
   }, [token, navigate]);
   return (
