@@ -18,6 +18,8 @@ export const createTelegramLink = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { BOT_USERNAME } = await import("@/lib/telegram.server");
+    const { canUseTelegram } = await import("@/lib/txc-wallet.server");
+    if (!(await canUseTelegram(context.userId))) throw new Error("Telegram comes with the Monthly or Yearly membership.");
     const bytes = crypto.getRandomValues(new Uint8Array(18));
     const code = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     await supabaseAdmin.from("telegram_link_codes").delete().eq("user_id", context.userId);

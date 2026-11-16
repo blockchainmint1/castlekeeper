@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/app/Brand";
 import { Footer } from "@/components/app/Footer";
 import { KnightChat } from "@/components/app/KnightChat";
+import { PricingCards } from "@/components/app/PricingCards";
 import hero from "@/assets/castle-hero.jpg";
 
 export const Route = createFileRoute("/")({
@@ -58,6 +59,12 @@ function Landing() {
           ))}
         </div>
         <KnightChat />
+        <section className="mt-20" aria-labelledby="pricing-h">
+          <h2 id="pricing-h" className="text-3xl font-bold">Choose your keep</h2>
+          <p className="mt-2 max-w-2xl text-muted-foreground">Start free. Upgrade when the castle starts talking back.</p>
+          <div className="mt-6"><PricingCards /></div>
+          <p className="mt-4 text-sm"><Link to="/pricing" className="text-primary underline">See what things cost and the FAQ</Link></p>
+        </section>
         <section className="mt-20 grid items-center gap-10 rounded-lg border bg-secondary p-10 md:grid-cols-2">
           <div>
             <h2 className="text-3xl font-bold">A record fit for the crown — and the warranty company</h2>

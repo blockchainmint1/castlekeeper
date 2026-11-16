@@ -1,11 +1,21 @@
 // Browser-safe plan + pay-as-you-go price list, shared by the public pricing page and the app.
+// Base pay-as-you-go price ("X") for one AI question, in cents. Members pay 50% (monthly) or 25% (yearly).
+export const BASE_QUESTION_CENTS = 3;
+const pct = (r: number) => `${+(BASE_QUESTION_CENTS * r).toFixed(2)}¢`;
+
 export const PLANS = [
-  { id: "free", name: "Free — pay as you go", price: "$0", per: "", blurb: "Upkeep plan, schedule and maintenance log. AI help and photo/video storage draw from your credits." },
-  { id: "member_monthly", name: "Member — monthly", price: "$9", per: "/month", blurb: "Site access to Castle Keeper's member tools (more arriving). AI and storage still pay-as-you-go." },
-  { id: "member_yearly", name: "Member — yearly", price: "$99", per: "/year", blurb: "Same as monthly, two months free. AI and storage still pay-as-you-go." },
+  { id: "free", name: "Free", price: "$0", per: "", rate: 1, blurb: "Pay as you go.",
+    features: ["The basics: address survey, upkeep plan and schedule", "Keep a permanent, fingerprinted maintenance log", "Share a view-only record with your warranty company", "Talk to the cheeky AI knight, Sir Grimsby"],
+    payg: `Pay as you go at full price (about ${pct(1)} a question)` },
+  { id: "member_monthly", name: "Monthly", price: "$9", per: "/month", rate: 0.5, blurb: "For the keeper who checks in.",
+    features: ["Everything in Free", "Weather watch: freeze, hail and storm alerts (arriving soon)", "Telegram: chat with the Keeper and log jobs with a photo from your phone"],
+    payg: `Pay as you go at 50% off (about ${pct(0.5)} a question)` },
+  { id: "member_yearly", name: "Yearly", price: "$99", per: "/year", rate: 0.25, blurb: "For the keeper who means it. Two months free.",
+    features: ["Everything in Monthly", "Two months free compared with paying monthly", "First in line for new tools as they arrive"],
+    payg: `Pay as you go at 75% off (about ${pct(0.25)} a question)` },
 ] as const;
 
-// Typical costs (credits drawn per use). Estimates from average usage at current rates.
+// Typical costs on the Free plan (credits drawn per use). Members pay 50% / 25% of these.
 export const PAYG = [
   { what: "Ask Sir Grimsby / the Keeper a question", cost: "about 3¢" },
   { what: "Ask with a photo (\"what's wrong with this?\")", cost: "about 4–6¢" },

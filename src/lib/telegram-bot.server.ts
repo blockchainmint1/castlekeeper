@@ -43,6 +43,8 @@ export async function handleUpdate(update: any) {
       await sb.from("telegram_links").delete().eq("user_id", link.user_id);
       return void (await send(chatId, "Disconnected. The castle will have to shout for itself now."));
     }
+    const { canUseTelegram } = await import("@/lib/txc-wallet.server");
+    if (!(await canUseTelegram(link.user_id))) return void (await send(chatId, "Telegram is a members' privilege, I'm afraid. Pick the Monthly or Yearly plan in Castle Keeper → Wallet and I'll be all yours again."));
     const { data: homes } = await sb.from("homes").select("id, address").eq("user_id", link.user_id).order("created_at");
     if (!homes?.length) return void (await send(chatId, "You haven't claimed a castle yet. Add your home in the app first."));
     if (cmd.name === "home") {
@@ -148,8 +150,10 @@ export async function sendReminders() {
   const today = new Date().toISOString().slice(0, 10);
   const week = new Date(Date.now() + 7 * 86400_000).toISOString().slice(0, 10);
   let sent = 0;
+  const { canUseTelegram } = await import("@/lib/txc-wallet.server");
   for (const l of links ?? []) {
     try {
+      if (!(await canUseTelegram(l.user_id))) continue;
       const lines: string[] = [];
       const keys: string[] = [];
       if (l.notify_due || l.notify_overdue) {

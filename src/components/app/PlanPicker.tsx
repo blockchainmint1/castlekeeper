@@ -28,13 +28,13 @@ export function PlanPicker({ onSkip, returnPath }: { onSkip?: () => void; return
   return (
     <section className="rounded-lg border bg-card p-6 shadow-card">
       <h2 className="text-xl font-semibold">Choose your plan</h2>
-      <p className="mt-1 text-sm text-muted-foreground">AI help and record storage are always pay-as-you-go from your credits. <Link to="/pricing" className="underline">See typical costs</Link>.</p>
+      <p className="mt-1 text-sm text-muted-foreground">AI help and record storage are pay-as-you-go from your credits — members pay less. <Link to="/pricing" className="underline">See typical costs</Link>.</p>
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         {PLANS.map((p) => (
           <div key={p.id} className={`flex flex-col rounded-md border p-4 ${current === p.id ? "border-primary" : ""}`}>
             <div className="font-semibold">{p.name}</div>
             <div className="mt-1 text-2xl font-bold">{p.price}<span className="text-sm font-normal text-muted-foreground">{p.per}</span></div>
-            <p className="mt-2 flex-1 text-sm text-muted-foreground">{p.blurb}</p>
+            <p className="mt-2 flex-1 text-sm text-muted-foreground">{p.features.slice(-1)[0]}. {p.payg}.</p>
             {current === p.id ? <p className="mt-3 flex items-center gap-1 text-sm font-medium text-primary"><Check className="h-4 w-4" /> Your plan</p>
               : p.id === "free" ? (onSkip ? <Button variant="outline" className="mt-3" onClick={onSkip}>Stay free</Button> : null)
               : <Button className="mt-3" disabled={!env || m.data?.active} onClick={() => setBuying(p.id)}>Choose</Button>}

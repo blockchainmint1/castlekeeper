@@ -1,4 +1,5 @@
 // TEXITcoin (TXC) per-user deposit wallets + credit ledger. Server-only.
+import { planTier, USAGE_RATE, type PlanTier } from "@/lib/billing-rules";
 import { aiCostUsd, canUseAi, liveRateAcceptable, planPeriod, unsettledTotal, usdToTxc } from "@/lib/billing-rules";
 export { liveRateAcceptable, unsettledTotal };
 // Addresses derive from SEED at m/44'/696969'/0'/0/<index> (legacy P2PKH, version 0x42).
@@ -376,7 +377,7 @@ export function isValidTxcAddress(addr: string): boolean {
 export const OUT_OF_CREDITS =
   "I'm afraid the castle coffers are empty, and the steward extends credit only to the first dollar. Top up your TXC on the Wallet page and he'll resume his duties.";
 
-async function isAdmin(userId: string) {
+export async function isAdmin(userId: string) {
   const db = await admin();
   const { data } = await db.from("user_roles").select("role").eq("user_id", userId).eq("role", "admin").maybeSingle();
   return Boolean(data);
@@ -396,12 +397,20 @@ export async function assertCanUseAi(userId: string) {
   if (!canUseAi(await availableBalance(userId), rate)) throw new Error(OUT_OF_CREDITS);
 }
 
+/** Member's plan tier from their newest subscription row (either environment). */
+export async function memberTier(userId: string): Promise<PlanTier> {
+  const db = await admin();
+  const { data } = await db.from("subscriptions").select("status, current_period_end, price_id").eq("user_id", userId).order("created_at", { ascending: false }).limit(5);
+  const tiers = (data ?? []).map((s) => planTier(s));
+  return tiers.includes("yearly") ? "yearly" : tiers.includes("monthly") ? "monthly" : "free";
+}
+
 /** Record an AI charge (USD estimate x markup, in TXC at the live rate). Never throws. */
 export async function chargeAi(userId: string, feature: string, homeId: string | null, inputTokens: number, outputTokens: number) {
   try {
     if (!seedConfigured()) return;
     if (await isAdmin(userId)) return;
-    const cost = aiCostUsd(inputTokens, outputTokens);
+    const cost = aiCostUsd(inputTokens, outputTokens) * USAGE_RATE[await memberTier(userId)];
     if (cost <= 0) return;
     const s = await getSettings();
     const { usd: rate } = await getLiveTxcPrice();
@@ -505,7 +514,7 @@ export async function chargeStorage(userId: string, mediaId: string, homeId: str
     if (!seedConfigured()) return;
     if (await isAdmin(userId)) return;
     const { storageCostUsd } = await import("@/lib/billing-rules");
-    const cost = storageCostUsd(bytes);
+    const cost = storageCostUsd(bytes) * USAGE_RATE[await memberTier(userId)];
     if (cost <= 0) return;
     const { usd: rate } = await getLiveTxcPrice();
     const db = await admin();
@@ -513,4 +522,10 @@ export async function chargeStorage(userId: string, mediaId: string, homeId: str
   } catch (e) {
     console.error("chargeStorage failed", e);
   }
+}
+
+/** Telegram is for members (or admins). */
+export async function canUseTelegram(userId: string) {
+  const { tierHasTelegram } = await import("@/lib/billing-rules");
+  return (await isAdmin(userId)) || tierHasTelegram(await memberTier(userId));
 }
