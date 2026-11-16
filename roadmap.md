@@ -1,4 +1,5 @@
 # Castle Keeper roadmap
+- [x] Add Warranty section with company, policy, coverage, dates and optional contracts; verify saving and prepare audit handoff.
 - [x] Add household invitations, all-home-paperwork access, task assignments/completion, owner controls and audit handoff; verify owner invitation/assignment flow.
 - [ ] Verify partner acceptance, shared uploads/completion and revoked access — requires second explicitly authorized household account.
 - [x] Add Contracts & providers home tab with provider details, agreement dates and optional files; verify and prepare auditor handoff.

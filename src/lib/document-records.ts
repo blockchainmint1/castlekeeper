@@ -7,3 +7,4 @@ export function isCabinetRecord(title: string) { return title.startsWith(DOCUMEN
 export function isCabinetFile(name: string) {
   return /\.(pdf|jpe?g|png|webp|heic|docx?|xlsx?|csv|txt|odt|ods|zip)$/i.test(name);
 }
+export function isWarrantyRecord(title: string) { return title.startsWith(`${DOCUMENT_PREFIX}Warranties: `); }
