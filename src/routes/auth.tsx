@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/app/Brand";
 
 export const Route = createFileRoute("/auth")({ staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Sign in — Castle Keeper" }, { name: "description", content: "Sign in to your Castle Keeper home log." }, { property: "og:title", content: "Sign in — Castle Keeper" }, { property: "og:description", content: "Sign in to your Castle Keeper home log." }] }),
+  head: () => ({ meta: [{ title: "Sign in — Castle Keeper" }, { name: "description", content: "Sign in to your Castle Keeper home log." }, { property: "og:title", content: "Sign in — Castle Keeper" }, { property: "og:description", content: "Sign in to your Castle Keeper home log." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AuthPage,
 });
 
@@ -27,7 +27,7 @@ function AuthPage() {
           try { if (localStorage.getItem("hm-signed-out")) prompt = "&prompt=login"; } catch { /* ignore */ }
           window.location.href = `https://honest.money/sso-login?return_to=${encodeURIComponent(window.location.origin + "/sso")}${prompt}`;
         }}>Sign in with honest.money</Button>
-        <p className="mt-2 text-center text-xs text-muted-foreground">or create an HME profile</p>
+        <p className="mt-2 text-center text-xs text-muted-foreground">or <a href="https://honest.money/join" className="text-primary underline underline-offset-2">create an HME profile</a></p>
       </div>
     </div>
   );
