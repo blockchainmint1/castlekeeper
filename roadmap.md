@@ -1,6 +1,6 @@
 # Castle Keeper roadmap
-- [x] Draft sourced million-user strategy, protect /plan, test denied access and deliver plan/audit files.
-- [ ] Verify authorized /plan reading/download — requires an explicitly authorized administrator account.
+- [x] Draft sourced million-user strategy and deliver plan/audit files.
+- [x] Make /plan public and unlisted; verify signed-out reading/download.
 - [x] Add Warranty section with company, policy, coverage, dates and optional contracts; verify saving and prepare audit handoff.
 - [x] Add household invitations, all-home-paperwork access, task assignments/completion, owner controls and audit handoff; verify owner invitation/assignment flow.
 - [ ] Verify partner acceptance, shared uploads/completion and revoked access — requires second explicitly authorized household account.
