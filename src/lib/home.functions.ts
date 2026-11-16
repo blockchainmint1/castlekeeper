@@ -105,7 +105,7 @@ export const buildPlan = createServerFn({ method: "POST" })
     const { aiJson } = await import("@/lib/ai.server");
     await (await import("@/lib/txc-wallet.server")).assertCanUseAi(context.userId);
     const sb = context.supabase;
-    const { data: home, error } = await sb.from("homes").select("address, profile, occupancy, lease").eq("id", data.homeId).single();
+    const { data: home, error } = await sb.from("homes").select("address, profile, occupancy, lease").eq("id", data.homeId).eq("user_id", context.userId).single();
     if (error || !home) throw new Error("Home not found");
     const renter = home.occupancy === "rent" ? `\n\nThis person RENTS. Only include tasks a tenant can and should do (filters, smoke alarms, drains, cleaning, reporting leaks, yard care if theirs). Never schedule work that is the landlord's job or that a lease typically forbids; set warranty_critical=false. Duties already covered by the lease schedule (skip duplicates): ${JSON.stringify(((home.lease as { tenant_duties?: { title: string }[] } | null)?.tenant_duties ?? []).map((d) => d.title))}` : "";
     const { data: items } = await sb.from("home_items").select("category,name,details").eq("home_id", data.homeId).eq("included", true);
@@ -183,7 +183,7 @@ export const scanLabel = createServerFn({ method: "POST" })
     const { aiJsonWithImage } = await import("@/lib/ai.server");
     await (await import("@/lib/txc-wallet.server")).assertCanUseAi(context.userId);
     const sb = context.supabase;
-    const { data: item } = await sb.from("home_items").select("id,name,details").eq("id", data.itemId).single();
+    const { data: item } = await sb.from("home_items").select("id,name,details").eq("id", data.itemId).eq("user_id", context.userId).single();
     if (!item) throw new Error("Part not found");
     const img = await imageDataUrl(sb, context.userId, data.imagePath);
     const r = await aiJsonWithImage<LabelScan>(
@@ -247,7 +247,7 @@ export const analyzeLease = createServerFn({ method: "POST" })
     await (await import("@/lib/txc-wallet.server")).assertCanUseAi(context.userId);
     const sb = context.supabase;
     if (!data.leasePath.startsWith(`${context.userId}/`)) throw new Error("That file isn't yours.");
-    const { data: home } = await sb.from("homes").select("id, address").eq("id", data.homeId).single();
+    const { data: home } = await sb.from("homes").select("id, address").eq("id", data.homeId).eq("user_id", context.userId).single();
     if (!home) throw new Error("Home not found");
     const { data: blob, error } = await sb.storage.from("maintenance-media").download(data.leasePath);
     if (error || !blob) throw new Error("Couldn't read the lease file.");

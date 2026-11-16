@@ -8,7 +8,7 @@ const homeIn = z.object({ homeId: z.string().uuid() });
 const tokenIn = z.object({ token: z.string().regex(TOKEN_RE) });
 
 async function assertOwner(sb: any, homeId: string) {
-  const { data } = await sb.from("homes").select("id, address").eq("id", homeId).maybeSingle();
+  const { data } = await sb.from("homes").select("id, address").eq("id", homeId).eq("user_id", (await sb.auth.getUser()).data.user?.id).maybeSingle();
   if (!data) throw new Error("Home not found");
   return data as { id: string; address: string };
 }

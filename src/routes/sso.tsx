@@ -29,7 +29,9 @@ function SsoReturn() {
       try { localStorage.removeItem("hm-signed-out"); } catch { /* ignore */ }
       let pending: string | null = null;
       try { pending = localStorage.getItem("ck_pending_transfer"); } catch { /* ignore */ }
-      if (pending) navigate({ to: "/transfer/$token", params: { token: pending }, replace: true });
+      const household = localStorage.getItem("ck_pending_household");
+      if (household && /^[A-Za-z0-9_-]{20,64}$/.test(household)) navigate({ to: "/household/$token", params: { token: household }, replace: true });
+      else if (pending) navigate({ to: "/transfer/$token", params: { token: pending }, replace: true });
       else navigate({ to: "/homes", replace: true });
     })();
   }, [token, navigate]);

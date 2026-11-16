@@ -7,16 +7,30 @@ import { dueStatus, frequencyLabel } from "@/lib/schedule";
 import { PLAN_SECTIONS, planSectionFor } from "@/lib/plan-sections";
 import type { Database } from "@/integrations/supabase/types";
 
+import { useState } from "react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { supabase } from "@/integrations/supabase/client";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+
 type Task = Database["public"]["Tables"]["tasks"]["Row"];
 
-export function MaintenancePlan({ tasks, today, onDone, onRecord }: { tasks: Task[]; today: string; onDone: (task: Task) => void; onRecord: (task: Task, mode: TaskRecordMode) => void }) {
+export function MaintenancePlan({ tasks, today, onDone, onRecord, people = [], userId }: { people?: { user_id: string; label: string }[] | undefined; userId?: string | undefined; tasks: Task[]; today: string; onDone: (task: Task) => void; onRecord: (task: Task, mode: TaskRecordMode) => void }) {
+  const [mine, setMine] = useState(false);
+  const qc = useQueryClient();
+  async function assign(taskId: string, value: string) {
+    const { error } = await supabase.rpc("household_task_action", { _task: taskId, ...(value === "unassigned" ? {} : { _assignee: value }) });
+    if (error) { toast.error(error.message); return; }
+    await qc.invalidateQueries({ queryKey: ["tasks"] });
+  }
   if (!tasks.length) return <p className="text-muted-foreground">No plan yet — build one from the Parts tab.</p>;
-  const sorted = [...tasks].sort((a, b) => a.next_due.localeCompare(b.next_due));
+  const sorted = tasks.filter((t) => !mine || t.assigned_to === userId).sort((a, b) => a.next_due.localeCompare(b.next_due));
   const overdue = tasks.filter((t) => dueStatus(t.next_due, today) === "overdue").length;
   const soon = tasks.filter((t) => dueStatus(t.next_due, today) === "due-soon").length;
   const next = sorted[0];
 
   return <div>
+    <div className="mb-4 flex gap-2"><Button size="sm" variant={mine ? "outline" : "default"} onClick={() => setMine(false)}>All tasks</Button><Button size="sm" variant={mine ? "default" : "outline"} onClick={() => setMine(true)}>Assigned to me</Button></div>
     <div className="mb-6 max-w-3xl">
       <h2 className="text-2xl font-semibold">Your recurring tasks</h2>
       <p className="mt-2 text-muted-foreground">{tasks.length} recurring tasks across your home's upkeep calendar — not {tasks.length} jobs to tackle in one sitting. They're grouped by how often they repeat, not by when they're next due.</p>
@@ -56,6 +70,7 @@ export function MaintenancePlan({ tasks, today, onDone, onRecord }: { tasks: Tas
                     {!t.diy && <Badge variant="outline">Pro recommended</Badge>}
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                  {people.length > 0 && <div className="mt-3 max-w-56"><Select value={t.assigned_to ?? "unassigned"} onValueChange={(v) => void assign(t.id, v)}><SelectTrigger aria-label={`Assign ${t.title}`}><SelectValue placeholder="Unassigned" /></SelectTrigger><SelectContent><SelectItem value="unassigned">Unassigned</SelectItem>{people.map((p) => <SelectItem key={p.user_id} value={p.user_id}>{p.label}{p.user_id === userId ? " (you)" : ""}</SelectItem>)}</SelectContent></Select></div>}
                   <p className="mt-1 text-xs text-muted-foreground">{t.item_name}{t.season && t.season !== "Any" ? ` · ${t.season}` : ""}{t.est_minutes ? ` · ~${t.est_minutes} min` : ""}{t.last_done ? ` · last done ${t.last_done}` : ""}</p>
                   {t.lease_clause && <p className="mt-1 text-xs italic text-muted-foreground">Lease: {t.lease_clause}</p>}
                 </div>

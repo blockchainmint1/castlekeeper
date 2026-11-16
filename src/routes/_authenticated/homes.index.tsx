@@ -25,7 +25,7 @@ function Homes() {
   useEffect(() => { setShowPlans(localStorage.getItem("ck_plan_prompt_done") !== "1"); }, []);
   const skipPlans = () => { localStorage.setItem("ck_plan_prompt_done", "1"); setShowPlans(false); };
   const [occupancy, setOccupancy] = useState<"own" | "rent">("own");
-  const homes = useQuery({ queryKey: ["homes"], queryFn: async () => (await supabase.from("homes").select("id,address,created_at").order("created_at", { ascending: false })).data ?? [] });
+  const homes = useQuery({ queryKey: ["homes"], queryFn: async () => (await supabase.from("homes").select("id,address,created_at,user_id").order("created_at", { ascending: false })).data ?? [] });
   const allowance = useQuery({ queryKey: ["property-allowance"], refetchInterval: 10_000, queryFn: async () => { const { data, error } = await supabase.rpc("my_property_allowance"); if (error) throw error; return data?.[0] ?? null; } });
   const quota = allowance.data;
   const full = !!quota && quota.property_limit !== null && quota.property_count >= quota.property_limit;

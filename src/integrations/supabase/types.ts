@@ -348,6 +348,35 @@ export type Database = {
           },
         ]
       }
+      home_members: {
+        Row: {
+          created_at: string
+          home_id: string
+          label: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          home_id: string
+          label: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          home_id?: string
+          label?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "home_members_home_id_fkey"
+            columns: ["home_id"]
+            isOneToOne: false
+            referencedRelation: "homes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       home_shares: {
         Row: {
           created_at: string
@@ -471,6 +500,50 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      household_invites: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          expires_at: string
+          home_id: string
+          id: string
+          label: string
+          owner_id: string
+          revoked_at: string | null
+          token: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          expires_at: string
+          home_id: string
+          id?: string
+          label: string
+          owner_id: string
+          revoked_at?: string | null
+          token: string
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          expires_at?: string
+          home_id?: string
+          id?: string
+          label?: string
+          owner_id?: string
+          revoked_at?: string | null
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "household_invites_home_id_fkey"
+            columns: ["home_id"]
+            isOneToOne: false
+            referencedRelation: "homes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       log_entries: {
         Row: {
@@ -629,6 +702,7 @@ export type Database = {
       }
       tasks: {
         Row: {
+          assigned_to: string | null
           created_at: string
           description: string | null
           diy: boolean
@@ -648,6 +722,7 @@ export type Database = {
           warranty_critical: boolean
         }
         Insert: {
+          assigned_to?: string | null
           created_at?: string
           description?: string | null
           diy?: boolean
@@ -667,6 +742,7 @@ export type Database = {
           warranty_critical?: boolean
         }
         Update: {
+          assigned_to?: string | null
           created_at?: string
           description?: string | null
           diy?: boolean
@@ -853,12 +929,18 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      accept_household_invite: { Args: { _token: string }; Returns: string }
+      can_access_home: { Args: { _home: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      household_task_action: {
+        Args: { _assignee?: string; _entry?: string; _task: string }
+        Returns: undefined
       }
       my_property_allowance: {
         Args: never

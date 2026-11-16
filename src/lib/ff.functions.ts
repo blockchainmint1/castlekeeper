@@ -35,7 +35,7 @@ export const linkFFAsset = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ homeId: z.string().uuid(), assetId: z.string().trim().regex(/^[A-Za-z0-9_-]{1,64}$/).optional() }).parse(d))
   .handler(async ({ data, context }) => friendly(async () => {
-    const { data: home } = await context.supabase.from("homes").select("id").eq("id", data.homeId).maybeSingle();
+    const { data: home } = await context.supabase.from("homes").select("id").eq("id", data.homeId).eq("user_id", context.userId).maybeSingle();
     if (!home) throw new Error("Home not found.");
     const { admin, m } = await memberId(context.userId);
     const { ff } = await import("./ff-partner.server");
@@ -54,7 +54,7 @@ export const sealMedia = createServerFn({ method: "POST" })
     const entry = media?.log_entries as unknown as { home_id: string; title: string; performed_on: string } | null;
     if (!media || !entry) throw new Error("Proof not found.");
     if (media.size_bytes > 25 * 1024 * 1024) throw new Error(FRIENDLY["too_large"]);
-    const { data: home } = await context.supabase.from("homes").select("id, ff_asset_id").eq("id", entry.home_id).maybeSingle();
+    const { data: home } = await context.supabase.from("homes").select("id, ff_asset_id").eq("id", entry.home_id).eq("user_id", context.userId).maybeSingle();
     if (!home?.ff_asset_id) throw new Error("Link this home to File Fingerprint first.");
     const { admin, m } = await memberId(context.userId);
     const file = await context.supabase.storage.from("maintenance-media").download(media.path);
@@ -73,6 +73,8 @@ export const refreshSeals = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ homeId: z.string().uuid() }).parse(d))
   .handler(async ({ data, context }) => friendly(async () => {
+    const { data: ownedHome } = await context.supabase.from("homes").select("id").eq("id", data.homeId).eq("user_id", context.userId).maybeSingle();
+    if (!ownedHome) throw new Error("Only the owner can refresh seals.");
     const { data: rows } = await context.supabase.from("ff_seals").select("media_id, record_id").eq("home_id", data.homeId).neq("status", "stamped");
     if (!rows?.length) return { updated: 0 };
     const { admin, m } = await memberId(context.userId);

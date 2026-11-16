@@ -1,4 +1,6 @@
 # Castle Keeper roadmap
+- [x] Add household invitations, all-home-paperwork access, task assignments/completion, owner controls and audit handoff; verify owner invitation/assignment flow.
+- [ ] Verify partner acceptance, shared uploads/completion and revoked access — requires second explicitly authorized household account.
 - [x] Add Contracts & providers home tab with provider details, agreement dates and optional files; verify and prepare auditor handoff.
 - [x] Enforce Free 1 / Monthly 3 / Yearly unlimited property limits, display allowances, test and prepare audit.
 - [x] Add a private home File cabinet for general documents, categories and notes; verify upload/download and provide auditor handoff.

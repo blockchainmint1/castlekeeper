@@ -16,7 +16,7 @@ function List({ title, items }: { title: string; items: string[] }) {
     <ul className="list-disc space-y-1 pl-5 text-sm">{items.map((x, i) => <li key={i}>{x}</li>)}</ul></div>);
 }
 
-export function LeasePanel({ homeId, lease }: { homeId: string; lease: unknown }) {
+export function LeasePanel({ homeId, lease, readOnly = false }: { homeId: string; lease: unknown; readOnly?: boolean }) {
   const qc = useQueryClient();
   const run = useServerFn(analyzeLease);
   const input = useRef<HTMLInputElement>(null);
@@ -35,7 +35,7 @@ export function LeasePanel({ homeId, lease }: { homeId: string; lease: unknown }
     finally { setBusy(false); if (input.current) input.current.value = ""; }
   }
 
-  const upload = (
+  const upload = readOnly ? null : (
     <>
       <input ref={input} type="file" accept="application/pdf,image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
       <Button onClick={() => input.current?.click()} disabled={busy} variant={l ? "outline" : "default"}>

@@ -5,7 +5,6 @@ import { Camera, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { chargeMediaStorage } from "@/lib/billing.functions";
 import { sha256File } from "@/lib/fingerprint";
-import { nextDueAfter } from "@/lib/schedule";
 import { recordCompletesTask, taskRecordTitle, type TaskRecordMode } from "@/lib/task-records";
 import { todayISO } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
@@ -74,7 +73,7 @@ export function LogDialog({ open, onOpenChange, homeId, task, mode = "done", ser
         await chargeMediaStorage({ data: { mediaId: m.data.id } }).catch(() => { toast.warning("File saved, but its storage charge could not be recorded."); });
       }
       if (task && completing) {
-        const { error: taskError } = await supabase.from("tasks").update({ last_done: date, next_due: nextDueAfter(date, task.frequency_months) }).eq("id", task.id).eq("home_id", homeId);
+        const { error: taskError } = await supabase.rpc("household_task_action", { _task: task.id, _entry: entry.id });
         if (taskError) throw new Error("Your record was saved, but the next due date couldn't be updated. Please refresh before retrying.");
       }
       toast.success("Logged — this record is now permanent.");

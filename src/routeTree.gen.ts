@@ -21,6 +21,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRouteImport } from './routes/guides.home-warranty-claim-denied-lack-of-maintenance'
+import { Route as HouseholdTokenRouteImport } from './routes/household.$token'
 import { Route as ShareTokenRouteImport } from './routes/share.$token'
 import { Route as TransferTokenRouteImport } from './routes/transfer.$token'
 import { Route as AuthenticatedAdminBillingRouteImport } from './routes/_authenticated/admin.billing'
@@ -93,6 +94,11 @@ const GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute =
     path: '/guides/home-warranty-claim-denied-lack-of-maintenance',
     getParentRoute: () => rootRouteImport,
   } as any)
+const HouseholdTokenRoute = HouseholdTokenRouteImport.update({
+  id: '/household/$token',
+  path: '/household/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ShareTokenRoute = ShareTokenRouteImport.update({
   id: '/share/$token',
   path: '/share/$token',
@@ -166,6 +172,7 @@ export interface FileRoutesByFullPath {
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/guides/home-warranty-claim-denied-lack-of-maintenance': typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
+  '/household/$token': typeof HouseholdTokenRoute
   '/share/$token': typeof ShareTokenRoute
   '/transfer/$token': typeof TransferTokenRoute
   '/admin/billing': typeof AuthenticatedAdminBillingRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByTo {
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/guides/home-warranty-claim-denied-lack-of-maintenance': typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
+  '/household/$token': typeof HouseholdTokenRoute
   '/share/$token': typeof ShareTokenRoute
   '/transfer/$token': typeof TransferTokenRoute
   '/admin/billing': typeof AuthenticatedAdminBillingRoute
@@ -216,6 +224,7 @@ export interface FileRoutesById {
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/guides/home-warranty-claim-denied-lack-of-maintenance': typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
+  '/household/$token': typeof HouseholdTokenRoute
   '/share/$token': typeof ShareTokenRoute
   '/transfer/$token': typeof TransferTokenRoute
   '/_authenticated/admin/billing': typeof AuthenticatedAdminBillingRoute
@@ -242,6 +251,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/wallet'
     | '/guides/home-warranty-claim-denied-lack-of-maintenance'
+    | '/household/$token'
     | '/share/$token'
     | '/transfer/$token'
     | '/admin/billing'
@@ -266,6 +276,7 @@ export interface FileRouteTypes {
     | '/settings'
     | '/wallet'
     | '/guides/home-warranty-claim-denied-lack-of-maintenance'
+    | '/household/$token'
     | '/share/$token'
     | '/transfer/$token'
     | '/admin/billing'
@@ -291,6 +302,7 @@ export interface FileRouteTypes {
     | '/_authenticated/settings'
     | '/_authenticated/wallet'
     | '/guides/home-warranty-claim-denied-lack-of-maintenance'
+    | '/household/$token'
     | '/share/$token'
     | '/transfer/$token'
     | '/_authenticated/admin/billing'
@@ -315,6 +327,7 @@ export interface RootRouteChildren {
   SsoRoute: typeof SsoRoute
   TermsRoute: typeof TermsRoute
   GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute: typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
+  HouseholdTokenRoute: typeof HouseholdTokenRoute
   ShareTokenRoute: typeof ShareTokenRoute
   TransferTokenRoute: typeof TransferTokenRoute
   ApiPublicBillingPollRoute: typeof ApiPublicBillingPollRoute
@@ -408,6 +421,13 @@ declare module '@tanstack/react-router' {
       path: '/guides/home-warranty-claim-denied-lack-of-maintenance'
       fullPath: '/guides/home-warranty-claim-denied-lack-of-maintenance'
       preLoaderRoute: typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/household/$token': {
+      id: '/household/$token'
+      path: '/household/$token'
+      fullPath: '/household/$token'
+      preLoaderRoute: typeof HouseholdTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/share/$token': {
@@ -524,6 +544,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute:
     GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute,
+  HouseholdTokenRoute: HouseholdTokenRoute,
   ShareTokenRoute: ShareTokenRoute,
   TransferTokenRoute: TransferTokenRoute,
   ApiPublicBillingPollRoute: ApiPublicBillingPollRoute,

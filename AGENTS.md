@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Castle Keeper rules
+- Household access uses owner-managed home_members and single-use invites; members read all home paperwork and append their own proof, while task assignment/completion uses guarded RPCs. Ownership changes clear household access; owner-only server actions must explicitly check user_id now that homes SELECT includes members.
 - Provider relationships are permanent Contracts & providers cabinet filings with optional attachments and contact/term details in notes; they inherit cabinet privacy and never schedule work or renewal alerts automatically.
 - Property limits are enforced by a serialized homes insert/owner-change trigger; my_property_allowance exposes only the caller's quota and is checked before AI surveys and transfer claims, so direct writes cannot bypass plan allowances and existing homes survive downgrades.
 - File cabinet documents reuse append-only log_entries/log_media with a Document title prefix; exclude these entries from public warranty shares and the proof-log view, so general household paperwork stays private while following the home on sale.

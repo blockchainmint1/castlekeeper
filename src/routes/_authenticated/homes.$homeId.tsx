@@ -24,6 +24,7 @@ import { MaintenancePlan } from "@/components/app/MaintenancePlan";
 import { CustomizeHome } from "@/components/app/CustomizeHome";
 import type { TaskRecordMode } from "@/lib/task-records";
 import { FileCabinet } from "@/components/app/FileCabinet";
+import { HouseholdPanel, useHousehold } from "@/components/app/HouseholdPanel";
 import { isCabinetRecord } from "@/lib/document-records";
 
 export const Route = createFileRoute("/_authenticated/homes/$homeId")({ staticData: { sitemap: false },
@@ -35,6 +36,8 @@ type Facts = { year_built?: number | null; sqft?: number | null; beds?: number |
 
 function HomePage() {
   const { homeId } = Route.useParams();
+  const household = useHousehold(homeId);
+  const isOwner = household.data?.owner === true;
   const qc = useQueryClient();
   const home = useQuery({ queryKey: ["home", homeId], queryFn: async () => (await supabase.from("homes").select("*").eq("id", homeId).single()).data });
   const items = useQuery({ queryKey: ["items", homeId], queryFn: async () => (await supabase.from("home_items").select("*").eq("home_id", homeId).order("category")).data ?? [] });
@@ -84,15 +87,16 @@ function HomePage() {
       </section>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Tasks</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="service">Service & receipts</TabsTrigger><TabsTrigger value="providers">Contracts & providers</TabsTrigger><TabsTrigger value="documents">File cabinet</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Tasks</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="household">Household</TabsTrigger><TabsTrigger value="service">Service & receipts</TabsTrigger><TabsTrigger value="providers">Contracts & providers</TabsTrigger><TabsTrigger value="documents">File cabinet</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
 
+          <TabsContent value="household" className="mt-6"><HouseholdPanel homeId={homeId} /></TabsContent>
           <TabsContent value="parts" className="mt-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold">Part 1 · The Basics</h2>
                 <p className="text-muted-foreground">These are all the normal things we think your home has, or could have — turn off anything it doesn't. Add any extras in step 3 · Customize.</p>
               </div>
-              <Button onClick={makePlan} disabled={planning}>{planning ? <><Loader2 className="h-4 w-4 animate-spin" /> Building plan…</> : <><Sparkles className="h-4 w-4" /> {tasks.data?.length ? "Rebuild plan" : "Build my plan"}</>}</Button>
+              <Button onClick={makePlan} disabled={planning || !isOwner}>{planning ? <><Loader2 className="h-4 w-4 animate-spin" /> Building plan…</> : <><Sparkles className="h-4 w-4" /> {tasks.data?.length ? "Rebuild plan" : "Build my plan"}</>}</Button>
             </div>
             {planning && <PlanProgress count={(items.data ?? []).filter((i) => i.included).length} />}
             <div className="grid gap-6 md:grid-cols-2">
@@ -103,8 +107,8 @@ function HomePage() {
                     <li key={i.id} className="flex items-start justify-between gap-4 py-3">
                       <div className={i.included ? "" : "opacity-50"}><div className="font-medium">{i.name}</div>{i.details && <div className="text-sm text-muted-foreground">{i.details}</div>}
                         {(i.brand || i.model) && <div className="mt-1 text-xs font-medium text-primary">{[i.brand, i.model].filter(Boolean).join(" ")}{i.serial ? ` · S/N ${i.serial}` : ""}{i.manufactured ? ` · ${i.manufactured}` : ""}</div>}
-                        {i.included && <button type="button" onClick={() => setScanItem(i)} className="mt-1 inline-flex items-center gap-1 text-xs text-primary underline-offset-2 hover:underline"><Camera className="h-3 w-3" />{i.brand || i.model ? "Update label details" : "Snap the label for exact details"}</button>}</div>
-                      <Switch checked={i.included} onCheckedChange={(v) => toggle(i.id, v)} aria-label={`Include ${i.name}`} />
+                        {isOwner && i.included && <button type="button" onClick={() => setScanItem(i)} className="mt-1 inline-flex items-center gap-1 text-xs text-primary underline-offset-2 hover:underline"><Camera className="h-3 w-3" />{i.brand || i.model ? "Update label details" : "Snap the label for exact details"}</button>}</div>
+                      <Switch disabled={!isOwner} checked={i.included} onCheckedChange={(v) => toggle(i.id, v)} aria-label={`Include ${i.name}`} />
                     </li>))}</ul>
                 </div>
               ))}
@@ -115,13 +119,13 @@ function HomePage() {
             <div className="mb-4 flex flex-wrap justify-end gap-3">
               <Button asChild variant="outline"><Link to="/homes/$homeId/report" params={{ homeId }}><FileText className="h-4 w-4" /> Warranty proof report</Link></Button>
             </div>
-            <MaintenancePlan tasks={tasks.data ?? []} today={today} onDone={(t) => { setLogMode("done"); setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} onRecord={(t, mode) => { setLogMode(mode); setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} />
+            <MaintenancePlan people={household.data?.people} userId={household.data?.userId} tasks={tasks.data ?? []} today={today} onDone={(t) => { setLogMode("done"); setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} onRecord={(t, mode) => { setLogMode(mode); setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} />
             <div className="mt-6"><Button variant="outline" onClick={() => setTab("customize")}><Plus className="h-4 w-4" />3 · Customize — what did we miss?</Button></div>
             <div className="mt-6"><Disclaimer compact /></div>
           </TabsContent>
 
           <TabsContent value="customize" className="mt-6">
-            <CustomizeHome homeId={homeId} items={items.data ?? []} planning={planning} onBuild={makePlan} />
+            {isOwner ? <CustomizeHome homeId={homeId} items={items.data ?? []} planning={planning} onBuild={makePlan} /> : <p className="text-muted-foreground">The owner manages the home setup. You can assign tasks and record maintenance from Tasks.</p>}
             {planning && <div className="mt-6"><PlanProgress count={(items.data ?? []).filter((i) => i.included).length} /></div>}
           </TabsContent>
 
@@ -135,7 +139,7 @@ function HomePage() {
           <TabsContent value="log" className="mt-6">
             <div className="mb-4 flex justify-between"><p className="text-muted-foreground">Permanent records with fingerprinted photos and videos.</p>
               <Button onClick={() => { setLogMode("done"); setLogTask(null); setLogOpen(true); }}><Plus className="h-4 w-4" /> Log something</Button></div>
-            <FFPanel homeId={homeId} assetId={home.data.ff_asset_id} publicUrl={home.data.ff_public_url} />
+            {isOwner && <FFPanel homeId={homeId} assetId={home.data.ff_asset_id} publicUrl={home.data.ff_public_url} />}
             <div className="grid gap-3">
               {!entries.data?.some((e) => !isCabinetRecord(e.title)) && <p className="text-muted-foreground">Nothing logged yet.</p>}
               {entries.data?.filter((e) => !isCabinetRecord(e.title)).map((e) => (
@@ -143,18 +147,18 @@ function HomePage() {
                   <div className="flex justify-between"><span className="font-semibold">{e.title}</span><span className="text-sm text-muted-foreground">{e.performed_on}</span></div>
                   {e.performed_by && <div className="text-sm">By {e.performed_by}</div>}
                   {e.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{e.notes}</p>}
-                  {e.log_media.map((m) => <div key={m.id}><MediaRow id={m.id} mime={m.mime} sha={m.sha256} /><SealButton mediaId={m.id} homeId={homeId} linked={!!home.data?.ff_asset_id} seal={seals.data?.find((x) => x.media_id === m.id)} /></div>)}
+                  {e.log_media.map((m) => <div key={m.id}><MediaRow id={m.id} mime={m.mime} sha={m.sha256} />{isOwner && <SealButton mediaId={m.id} homeId={homeId} linked={!!home.data?.ff_asset_id} seal={seals.data?.find((x) => x.media_id === m.id)} />}</div>)}
                 </div>))}
             </div>
             <div className="mt-8">
               <h3 className="mb-1 text-lg font-semibold">Put your records to work</h3>
               <p className="mb-4 text-sm text-muted-foreground">Once you've built up some proof, share it with your warranty company — or hand the whole castle file to a buyer when you sell.</p>
-              <SharePanel homeId={homeId} />
+              {isOwner && <SharePanel homeId={homeId} />}
             </div>
           </TabsContent>
 
-          <TabsContent value="lease" className="mt-6"><LeasePanel homeId={homeId} lease={home.data.lease} /></TabsContent>
-          <TabsContent value="ask" className="mt-6 max-w-3xl"><HelperChat homeId={homeId} /></TabsContent>
+          <TabsContent value="lease" className="mt-6"><LeasePanel homeId={homeId} lease={home.data.lease} readOnly={!isOwner} /></TabsContent>
+          <TabsContent value="ask" className="mt-6 max-w-3xl">{isOwner ? <HelperChat homeId={homeId} /> : <p className="text-muted-foreground">The owner’s AI conversation remains private. Use Tasks to record your household maintenance.</p>}</TabsContent>
 
           <TabsContent value="about" className="mt-6 grid gap-6 md:grid-cols-2">
             <div className="rounded-lg border bg-card p-5 shadow-card"><h3 className="mb-2 font-semibold">Highlights</h3><ul className="list-disc space-y-1 pl-5 text-sm">{f.highlights?.map((h) => <li key={h}>{h}</li>)}</ul>{f.lot && <p className="mt-3 text-sm">Lot: {f.lot}</p>}</div>
