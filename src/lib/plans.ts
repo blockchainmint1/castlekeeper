@@ -7,7 +7,7 @@ export const PLANS = [
   { id: "free", name: "Free", price: "$0", per: "", rate: 1, blurb: "Pay as you go.",
     features: ["The basics: address survey, upkeep plan and schedule", "Keep a permanent, fingerprinted maintenance log", "Share a view-only record with your warranty company", "Talk to the cheeky AI knight, Sir Grimsby"],
     payg: `Pay as you go at full price (about ${pct(1)} a question)` },
-  { id: "member_monthly", name: "Monthly", price: "$9", per: "/month", rate: 0.35, blurb: "For the keeper who checks in.",
+  { id: "member_monthly", name: "Monthly", price: "$9", per: "/month from credits", rate: 0.35, blurb: "For the keeper who checks in.",
     features: ["Everything in Free", "Weather watch: freeze, hail and storm alerts (arriving soon)", "Telegram: chat with the Keeper and log jobs with a photo from your phone"],
     payg: `Pay as you go at 65% off (about ${pct(0.35)} a question)` },
   { id: "member_yearly", name: "Yearly", price: "$99", per: "/year", rate: 0.15, blurb: "For the keeper who means it. Two months free.",

@@ -109,8 +109,35 @@ export const getMyMembership = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { membershipActive } = await import("@/lib/billing-rules");
     const { data: s } = await context.supabase.from("subscriptions")
-      .select("price_id, status, current_period_end, cancel_at_period_end")
-      .eq("user_id", context.userId).eq("environment", data.environment)
+      .select("price_id, status, current_period_end, cancel_at_period_end, environment")
+      .eq("user_id", context.userId).in("environment", [data.environment, "txc"])
       .order("created_at", { ascending: false }).limit(1).maybeSingle();
     return { active: membershipActive(s), sub: s };
+  });
+
+export const startMonthlyFromCredits = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const w = await import("@/lib/txc-wallet.server");
+    try { await w.startTxcMembership(context.userId); return { ok: true as const }; }
+    catch (e) { const m = e instanceof Error ? e.message : String(e); return m === "NEED_CREDITS" ? { needCredits: true as const } : { error: m }; }
+  });
+
+export const getMembershipQuote = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const w = await import("@/lib/txc-wallet.server");
+    const { membershipTxc } = await import("@/lib/billing-rules");
+    if (!w.seedConfigured()) return { configured: false as const };
+    const [{ usd: rate }, available] = await Promise.all([w.getLiveTxcPrice(), w.availableBalance(context.userId)]);
+    return { configured: true as const, txc: membershipTxc(rate), available };
+  });
+
+export const setMonthlyCancelled = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d) => z.object({ cancel: z.boolean() }).parse(d))
+  .handler(async ({ data, context }) => {
+    const w = await import("@/lib/txc-wallet.server");
+    await w.setTxcMembershipCancelled(context.userId, data.cancel);
+    return { ok: true };
   });

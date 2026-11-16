@@ -6,7 +6,9 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { UsageCheckout } from "@/components/app/UsageCheckout";
-import { getMyMembership } from "@/lib/billing.functions";
+import { getMyMembership, getMembershipQuote, startMonthlyFromCredits, setMonthlyCancelled } from "@/lib/billing.functions";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 import { createPortalSession } from "@/lib/payments.functions";
 import { getStripeEnvironment } from "@/lib/stripe";
 import { PLANS } from "@/lib/plans";
@@ -19,7 +21,17 @@ export function PlanPicker({ onSkip, returnPath }: { onSkip?: () => void; return
   const [buying, setBuying] = useState<"member_monthly" | "member_yearly" | null>(null);
   const current = m.data?.active ? m.data.sub?.price_id : "free";
 
+  const qc = useQueryClient();
+  const cancelTxc = useServerFn(setMonthlyCancelled);
+  const viaTxc = m.data?.sub?.environment === "txc";
   async function manage() {
+    if (viaTxc) {
+      const cancel = !m.data?.sub?.cancel_at_period_end;
+      await cancelTxc({ data: { cancel } });
+      toast.success(cancel ? "Membership won't renew. You keep it until the period ends." : "Membership will renew from your credits.");
+      qc.invalidateQueries({ queryKey: ["membership"] });
+      return;
+    }
     const r = await portal({ data: { environment: env!, returnUrl: window.location.href } });
     if ("error" in r) throw new Error(r.error);
     window.open(r.url, "_blank");
@@ -44,15 +56,49 @@ export function PlanPicker({ onSkip, returnPath }: { onSkip?: () => void; return
       {m.data?.active && m.data.sub && (
         <p className="mt-3 text-sm text-muted-foreground">
           {m.data.sub.cancel_at_period_end || m.data.sub.status === "canceled" ? "Ends" : "Renews"} {m.data.sub.current_period_end ? new Date(m.data.sub.current_period_end).toLocaleDateString() : ""}.{" "}
-          <button className="underline" onClick={() => void manage()}>Manage or cancel</button> (you keep access until the period ends).
+          {viaTxc && !m.data.sub.cancel_at_period_end ? "Paid from your TXC credits. " : null}<button className="underline" onClick={() => void manage()}>{viaTxc ? (m.data.sub.cancel_at_period_end ? "Keep renewing" : "Cancel renewal") : "Manage or cancel"}</button> (you keep access until the period ends).
         </p>
       )}
       <Dialog open={buying !== null} onOpenChange={(o) => { if (!o) setBuying(null); }}>
         <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
           <DialogHeader><DialogTitle>Castle Keeper membership</DialogTitle></DialogHeader>
-          {buying && <UsageCheckout key={buying} priceId={buying} returnPath={`${returnPath}${returnPath.includes("?") ? "&" : "?"}member=success`} />}
+          {buying === "member_monthly" && <MonthlyFromCredits returnPath={returnPath} onDone={() => { setBuying(null); qc.invalidateQueries({ queryKey: ["membership"] }); }} />}
+          {buying === "member_yearly" && <UsageCheckout key={buying} priceId={buying} returnPath={`${returnPath}${returnPath.includes("?") ? "&" : "?"}member=success`} />}
         </DialogContent>
       </Dialog>
     </section>
+  );
+}
+
+function MonthlyFromCredits({ returnPath, onDone }: { returnPath: string; onDone: () => void }) {
+  const quote = useServerFn(getMembershipQuote);
+  const start = useServerFn(startMonthlyFromCredits);
+  const q = useQuery({ queryKey: ["membership-quote"], queryFn: () => quote(), refetchInterval: 10_000 });
+  const [busy, setBusy] = useState(false);
+  if (!q.data) return <p className="text-sm text-muted-foreground">Checking your credits…</p>;
+  if (!q.data.configured) return <p className="text-sm">Credits aren't switched on yet.</p>;
+  const { txc, available } = q.data;
+  const enough = available >= txc;
+  async function go() {
+    setBusy(true);
+    try {
+      const r = await start();
+      if ("error" in r) throw new Error(r.error);
+      if ("needCredits" in r) { toast.error("Not enough credits yet — add a $10 pack first."); q.refetch(); return; }
+      toast.success("Welcome, member. $9 of credits taken for this month.");
+      onDone();
+    } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't start membership"); } finally { setBusy(false); }
+  }
+  return (
+    <div className="space-y-4 text-sm">
+      <p>The Monthly plan is <b>$9 every 30 days</b>, taken from your credits — about <b>{txc.toFixed(2)} TXC</b> at today's price. Cancel any time; you keep it until the month ends. If your credits run short at renewal, you simply drop back to Free.</p>
+      <p>You have <b>{available.toFixed(2)} TXC</b> available.</p>
+      {enough ? <Button disabled={busy} onClick={() => void go()}>{busy ? "Starting…" : "Start Monthly from my credits"}</Button> : (
+        <>
+          <p className="font-medium">First, add a $10 pack of credits. Once it lands, come back and press Start.</p>
+          <UsageCheckout priceId="usage_10" returnPath={`${returnPath}${returnPath.includes("?") ? "&" : "?"}topup=success`} />
+        </>
+      )}
+    </div>
   );
 }

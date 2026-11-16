@@ -66,3 +66,14 @@ export function planTier(s: { status: string; current_period_end: string | null;
 }
 /** Telegram is a member feature (monthly or yearly). */
 export const tierHasTelegram = (t: PlanTier) => t !== "free";
+
+/** Monthly membership is paid from the TXC balance: $9 per 30 days. */
+export const MONTHLY_MEMBERSHIP_USD = 9;
+export const MEMBERSHIP_DAYS = 30;
+export function membershipTxc(rate: number) { return usdToTxc(MONTHLY_MEMBERSHIP_USD, rate); }
+export function canAffordMembership(availableTxc: number, rate: number) { return availableTxc >= membershipTxc(rate); }
+export function nextPeriodEnd(from: Date) { return new Date(from.getTime() + MEMBERSHIP_DAYS * 86400_000); }
+/** A TXC-paid membership renews once its period is over, unless the member cancelled. */
+export function txcRenewalDue(s: { status: string; current_period_end: string | null; cancel_at_period_end: boolean | null }, now = Date.now()) {
+  return s.status === "active" && !s.cancel_at_period_end && !!s.current_period_end && new Date(s.current_period_end).getTime() <= now;
+}

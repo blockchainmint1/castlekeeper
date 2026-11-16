@@ -529,3 +529,58 @@ export async function canUseTelegram(userId: string) {
   const { tierHasTelegram } = await import("@/lib/billing-rules");
   return (await isAdmin(userId)) || tierHasTelegram(await memberTier(userId));
 }
+
+// ---------- Monthly membership paid from the TXC balance ----------
+async function chargeMembership(userId: string, subId: string, periodStart: Date) {
+  const { usd: rate } = await getLiveTxcPrice();
+  const { membershipTxc, MONTHLY_MEMBERSHIP_USD } = await import("@/lib/billing-rules");
+  const db = await admin();
+  const { error } = await db.from("credit_ledger").insert({
+    user_id: userId, kind: "charge", txc: -membershipTxc(rate), usd: MONTHLY_MEMBERSHIP_USD, usd_rate: rate,
+    feature: "membership", period: periodStart.toISOString().slice(0, 10), notes: `Monthly membership ${subId} from ${periodStart.toISOString().slice(0, 10)}`,
+  });
+  if (error && !/duplicate/i.test(error.message)) throw new Error(error.message);
+}
+
+export async function startTxcMembership(userId: string) {
+  if (!seedConfigured()) throw new Error("Credits aren't switched on yet.");
+  if ((await memberTier(userId)) !== "free") throw new Error("You're already a member.");
+  const { canAffordMembership } = await import("@/lib/billing-rules");
+  const { nextPeriodEnd } = await import("@/lib/billing-rules");
+  const { usd: rate } = await getLiveTxcPrice();
+  if (!canAffordMembership(await availableBalance(userId), rate)) throw new Error("NEED_CREDITS");
+  const db = await admin();
+  const now = new Date();
+  const id = crypto.randomUUID();
+  const { error } = await db.from("subscriptions").insert({
+    id, user_id: userId, stripe_subscription_id: `txc:${id}`, stripe_customer_id: "txc", product_id: "member_monthly", price_id: "member_monthly",
+    status: "active", current_period_start: now.toISOString(), current_period_end: nextPeriodEnd(now).toISOString(), environment: "txc",
+  });
+  if (error) throw new Error(error.message);
+  await chargeMembership(userId, id, now);
+}
+
+export async function setTxcMembershipCancelled(userId: string, cancel: boolean) {
+  const db = await admin();
+  await db.from("subscriptions").update({ cancel_at_period_end: cancel, updated_at: new Date().toISOString() }).eq("user_id", userId).eq("environment", "txc").eq("status", "active");
+}
+
+/** Runs with the billing poll: renew due TXC memberships, or let them lapse when the balance is short. */
+export async function renewTxcMemberships(now = new Date()) {
+  if (!seedConfigured()) return { renewed: 0, lapsed: 0 };
+  const { txcRenewalDue, canAffordMembership, nextPeriodEnd } = await import("@/lib/billing-rules");
+  const db = await admin();
+  const { data: subs } = await db.from("subscriptions").select("*").eq("environment", "txc").eq("status", "active");
+  const { usd: rate } = await getLiveTxcPrice();
+  let renewed = 0, lapsed = 0;
+  for (const s of subs ?? []) {
+    const end = s.current_period_end ? new Date(s.current_period_end) : null;
+    if (end && end <= now && s.cancel_at_period_end) { await db.from("subscriptions").update({ status: "canceled" }).eq("id", s.id); lapsed++; continue; }
+    if (!txcRenewalDue(s, now.getTime()) || !end) continue;
+    if (!canAffordMembership(await availableBalance(s.user_id), rate)) { await db.from("subscriptions").update({ status: "canceled", updated_at: now.toISOString() }).eq("id", s.id); lapsed++; continue; }
+    await chargeMembership(s.user_id, s.id, end);
+    await db.from("subscriptions").update({ current_period_start: end.toISOString(), current_period_end: nextPeriodEnd(end).toISOString(), updated_at: now.toISOString() }).eq("id", s.id);
+    renewed++;
+  }
+  return { renewed, lapsed };
+}

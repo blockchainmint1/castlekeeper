@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX credit_ledger_membership_once ON public.credit_ledger(notes) WHERE feature = 'membership';
