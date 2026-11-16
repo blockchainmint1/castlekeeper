@@ -59,7 +59,7 @@ export function membershipActive(s: { status: string; current_period_end: string
 
 /** Plan tiers and their pay-as-you-go rate (share of the full price). */
 export type PlanTier = "free" | "monthly" | "yearly";
-export const USAGE_RATE: Record<PlanTier, number> = { free: 1, monthly: 0.5, yearly: 0.25 };
+export const USAGE_RATE: Record<PlanTier, number> = { free: 1, monthly: 0.35, yearly: 0.15 };
 export function planTier(s: { status: string; current_period_end: string | null; price_id: string } | null, now = Date.now()): PlanTier {
   if (!membershipActive(s, now)) return "free";
   return s!.price_id === "member_yearly" ? "yearly" : "monthly";
