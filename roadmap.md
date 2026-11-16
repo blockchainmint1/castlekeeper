@@ -1,4 +1,5 @@
 # Castle Keeper roadmap
+- [x] Add Service & receipts section with system selection, repair details, invoice/cost and private PDF/photo/video proof uploads.
 - [x] Rename Plan tab Tasks and add skipped-work, note and media records without falsely completing tasks.
 - [x] Add step 3 Customize with optional features, details, custom items and explicit save/update-plan controls.
 - [x] Show prominent task frequency and regroup the plan by exact saved recurrence, keeping daily/weekly empty rather than inventing tasks.

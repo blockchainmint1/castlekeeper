@@ -44,6 +44,7 @@ function HomePage() {
   const [logTask, setLogTask] = useState<TaskLite>(null);
   const [logMode, setLogMode] = useState<TaskRecordMode>("done");
   const [logOpen, setLogOpen] = useState(false);
+  const [serviceOpen, setServiceOpen] = useState(false);
   const [scanItem, setScanItem] = useState<ItemLite | null>(null);
   const [tab, setTab] = useState("parts");
   const needsLease = home.data?.occupancy === "rent" && !home.data?.lease;
@@ -81,7 +82,7 @@ function HomePage() {
       </section>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Tasks</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Tasks</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="service">Service & receipts</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
 
           <TabsContent value="parts" className="mt-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -122,6 +123,11 @@ function HomePage() {
             {planning && <div className="mt-6"><PlanProgress count={(items.data ?? []).filter((i) => i.included).length} /></div>}
           </TabsContent>
 
+          <TabsContent value="service" className="mt-6">
+            <div className="mb-6 flex flex-wrap items-start justify-between gap-4"><div><h2 className="text-2xl font-semibold">Service logs & receipts</h2><p className="mt-2 max-w-2xl text-muted-foreground">What broke? Who fixed it? Keep the diagnosis, repair details and receipts together in the castle's permanent record.</p></div><Button onClick={() => setServiceOpen(true)}><Plus className="h-4 w-4" />Add service record</Button></div>
+            <div className="grid gap-3">{!(entries.data ?? []).some((e) => e.title.startsWith("Service — ")) && <p className="text-muted-foreground">No service records yet.</p>}{entries.data?.filter((e) => e.title.startsWith("Service — ")).map((e) => <div key={e.id} className="rounded-lg border bg-card p-4"><div className="flex flex-wrap justify-between gap-2"><h3 className="font-semibold">{e.title.slice(10)}</h3><span className="text-sm text-muted-foreground">{e.performed_on}</span></div>{e.performed_by && <p className="mt-1 text-sm">Service provider: {e.performed_by}</p>}<p className="mt-2 whitespace-pre-wrap text-sm text-muted-foreground">{e.notes}</p>{e.log_media.map((m) => <MediaRow key={m.id} id={m.id} mime={m.mime} sha={m.sha256} />)}</div>)}</div>
+          </TabsContent>
+
           <TabsContent value="log" className="mt-6">
             <div className="mb-4 flex justify-between"><p className="text-muted-foreground">Permanent records with fingerprinted photos and videos.</p>
               <Button onClick={() => { setLogMode("done"); setLogTask(null); setLogOpen(true); }}><Plus className="h-4 w-4" /> Log something</Button></div>
@@ -132,7 +138,7 @@ function HomePage() {
                 <div key={e.id} className="rounded-lg border bg-card p-4 shadow-card">
                   <div className="flex justify-between"><span className="font-semibold">{e.title}</span><span className="text-sm text-muted-foreground">{e.performed_on}</span></div>
                   {e.performed_by && <div className="text-sm">By {e.performed_by}</div>}
-                  {e.notes && <p className="mt-1 text-sm text-muted-foreground">{e.notes}</p>}
+                  {e.notes && <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{e.notes}</p>}
                   {e.log_media.map((m) => <div key={m.id}><MediaRow id={m.id} mime={m.mime} sha={m.sha256} /><SealButton mediaId={m.id} homeId={homeId} linked={!!home.data?.ff_asset_id} seal={seals.data?.find((x) => x.media_id === m.id)} /></div>)}
                 </div>))}
             </div>
@@ -156,6 +162,7 @@ function HomePage() {
       </div>
       <LabelScanDialog item={scanItem} homeId={homeId} onClose={() => setScanItem(null)} />
       <LogDialog key={`${logTask?.id ?? "general"}-${logMode}-${logOpen}`} open={logOpen} onOpenChange={setLogOpen} homeId={homeId} task={logTask} mode={logMode} />
+      <LogDialog key={`service-${serviceOpen}`} open={serviceOpen} onOpenChange={setServiceOpen} homeId={homeId} task={null} serviceSystems={items.data ?? []} />
     </main>
   );
 }
@@ -165,7 +172,7 @@ function MediaRow({ id, mime, sha }: { id: string; mime: string; sha: string }) 
   const url = useQuery({ queryKey: ["signed", id], staleTime: 50 * 60_000, queryFn: async () => (await sign({ data: { mediaId: id } })).url });
   return (
     <div className="mt-3 flex items-center gap-3">
-      {url.data && (mime.startsWith("video") ? <video src={url.data} controls className="h-24 rounded" /> : <a href={url.data} target="_blank" rel="noreferrer"><img src={url.data} alt="Maintenance proof" className="h-24 w-24 rounded object-cover" /></a>)}
+      {url.data && (mime.startsWith("video") ? <video src={url.data} controls className="h-24 rounded" /> : mime.startsWith("image/") ? <a href={url.data} target="_blank" rel="noreferrer"><img src={url.data} alt="Maintenance proof" className="h-24 w-24 rounded object-cover" /></a> : <Button asChild variant="outline" size="sm"><a href={url.data} target="_blank" rel="noreferrer"><FileText className="h-4 w-4" />Open receipt / file</a></Button>)}
       <div className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground"><Fingerprint className="h-3 w-3 shrink-0" /><span className="truncate font-mono">{sha}</span></div>
     </div>
   );

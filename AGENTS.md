@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Castle Keeper rules
+- Service records reuse append-only log_entries/log_media with a Service title prefix and system/status/invoice details in notes; PDF receipts render as signed file links, and service logging never automatically completes recurring tasks.
 - LogDialog uses explicit done/skip/note/media modes; only done updates last_done/next_due, while other actions append clearly prefixed records without satisfying maintenance obligations, preventing skipped or supporting evidence from falsely improving compliance.
 - CustomizeHome saves optional property features and details through the existing owner-scoped browser home_items client; rebuilding uses the existing plan function explicitly, so saving alone never rewrites the maintenance schedule or proof log.
 - Maintenance plan display groups tasks by exact saved recurrence with the pure plan-sections helper and a separate MaintenancePlan view; professional advice remains on each task and grouping never alters due dates or records. Current recurrence storage/scheduling supports whole months only, so never relabel monthly work as daily or weekly.
