@@ -114,7 +114,6 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
-        <script async src="https://help.honest.money/api/public/widget.js" data-ecosystem="castle" data-folder="castle" data-brand-name="Castle Keeper" data-context="Castle Keeper" data-theme="auto" data-side="right" data-label="Get help" />
       </body>
     </html>
   );
@@ -122,6 +121,16 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    // The widget appends elements to body; wait until React has hydrated first.
+    if (document.getElementById("hme-helpdesk-script")) return;
+    const script = document.createElement("script");
+    script.id = "hme-helpdesk-script";
+    script.src = "https://help.honest.money/api/public/widget.js";
+    script.async = true;
+    Object.assign(script.dataset, { ecosystem: "castle", folder: "castle", brandName: "Castle Keeper", context: "Castle Keeper", theme: "auto", side: "right", label: "Get help" });
+    document.body.appendChild(script);
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

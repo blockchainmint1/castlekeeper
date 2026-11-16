@@ -16,9 +16,9 @@ function Layout() {
   return (
     <div className="min-h-screen">
       <header className="no-print border-b bg-card">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-4">
           <Brand />
-          <nav className="flex items-center gap-4 text-sm">
+          <nav className="flex flex-wrap items-center gap-4 text-sm">
             <Link to="/homes" className="text-muted-foreground hover:text-foreground">My homes</Link>
             <Link to="/wallet" className="text-muted-foreground hover:text-foreground">Treasury</Link>
             <Link to="/settings" className="text-muted-foreground hover:text-foreground">Settings</Link>

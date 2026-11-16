@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
@@ -38,7 +38,7 @@ function AdminBilling() {
   if (!data) return <main className="p-10 text-muted-foreground">Loading…</main>;
   return (
     <main className="mx-auto max-w-5xl space-y-6 px-6 py-10">
-      <h1 className="text-3xl font-bold">Billing admin</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-3xl font-bold">Billing admin</h1><Button variant="outline" asChild><Link to="/admin">Member overview</Link></Button></div>
       <section className="grid gap-2 rounded-lg border bg-card p-5 text-sm shadow-card">
         <div>Wallet seed: <strong>{data.seedConfigured ? "set" : "missing"}</strong> · Node access: <strong>{data.rpcConfigured ? "set" : "missing"}</strong></div>
         <div>Treasury: <code className="break-all">{data.treasury ?? "—"}</code> {data.treasuryBalance != null && <>· {data.treasuryBalance} TXC</>}</div>

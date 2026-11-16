@@ -40,7 +40,7 @@ function WalletPage() {
       <p className="text-sm font-medium uppercase tracking-wide text-accent">The treasury</p>
       <h1 className="mt-1 mb-2 text-4xl font-bold">Your castle's coffers</h1>
       <p className="mb-8 text-muted-foreground">Castle Keeper runs on TEXITcoin (TXC). The Keeper's advice, label scans and surveys draw a little from here.</p>
-      {data?.isAdmin && <p className="mb-6"><Link to="/admin/billing" className="text-primary underline">Billing admin →</Link></p>}
+      {data?.isAdmin && <p className="mb-6"><Link to="/admin" className="text-primary underline">Admin overview →</Link></p>}
       {isLoading && <p className="text-muted-foreground">Counting the coins…</p>}
       {error && <p className="text-destructive">{(error as Error).message}</p>}
       {data && !data.configured && <div className="rounded-lg border bg-card p-6 shadow-card">The treasury is still being built. Everything is free until it opens.</div>}

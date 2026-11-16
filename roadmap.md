@@ -1,4 +1,5 @@
 # Castle Keeper roadmap
+- [x] Add admin member overview, account details, financial/activity totals, grant Bobby approved admin access, verify and deliver auditor handoff.
 - [x] Draft sourced million-user strategy and deliver plan/audit files.
 - [x] Make /plan public and unlisted; verify signed-out reading/download.
 - [x] Add Warranty section with company, policy, coverage, dates and optional contracts; verify saving and prepare audit handoff.
