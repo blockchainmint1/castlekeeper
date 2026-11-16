@@ -18,7 +18,7 @@ export function MaintenancePlan({ tasks, today, onDone }: { tasks: Task[]; today
   return <div>
     <div className="mb-6 max-w-3xl">
       <h2 className="text-2xl font-semibold">Your castle, one job at a time</h2>
-      <p className="mt-2 text-muted-foreground">{tasks.length} recurring tasks across your home's upkeep calendar — not {tasks.length} jobs to tackle in one sitting. Small habits, seasonal jobs and professional visits each have their place.</p>
+      <p className="mt-2 text-muted-foreground">{tasks.length} recurring tasks across your home's upkeep calendar — not {tasks.length} jobs to tackle in one sitting. They're grouped by how often they repeat, not by when they're next due.</p>
       <p className="mt-3 text-sm font-medium">{overdue > 0 ? `${overdue} overdue · ` : ""}{soon} due today or in the next 14 days · {tasks.length - overdue - soon} scheduled for later</p>
       {next && <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground"><CalendarDays className="mt-0.5 h-4 w-4 shrink-0" /><span>Earliest due: <span className="font-medium text-foreground">{next.title}</span> · {next.next_due}</span></p>}
       <p className="mt-2 text-sm text-muted-foreground">A new plan's dates are starting points, not proof that anything is broken. Keep any safety warnings and lease or warranty requirements in mind.</p>
@@ -26,7 +26,8 @@ export function MaintenancePlan({ tasks, today, onDone }: { tasks: Task[]; today
     <Accordion type="multiple" className="border-t">
       {PLAN_SECTIONS.map((section) => {
         const list = sorted.filter((t) => planSectionFor(t) === section.id);
-        if (!list.length) return null;
+        if (!list.length && section.id !== "daily" && section.id !== "weekly") return null;
+        if (!list.length) return <div key={section.id} className="border-b py-4"><h3 className="flex items-center gap-2 text-lg font-semibold">{section.title}<Badge variant="secondary">0 tasks</Badge></h3><p className="mt-1 text-sm text-muted-foreground">{section.description}</p></div>;
         const late = list.filter((t) => dueStatus(t.next_due, today) === "overdue").length;
         const near = list.filter((t) => dueStatus(t.next_due, today) === "due-soon").length;
         return <AccordionItem key={section.id} value={section.id}>
@@ -47,12 +48,13 @@ export function MaintenancePlan({ tasks, today, onDone }: { tasks: Task[]; today
               {list.map((t) => { const status = dueStatus(t.next_due, today); return <div key={t.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{t.title}</h3>
+                    <Badge variant="secondary"><CalendarDays className="mr-1 h-3 w-3" />{t.frequency_months === 12 ? "Annually" : frequencyLabel(t.frequency_months)}</Badge>
                     {t.warranty_critical && <Badge className="bg-accent text-accent-foreground"><ShieldCheck className="mr-1 h-3 w-3" />Warranty proof</Badge>}
                     {t.lease_required && <Badge variant="secondary" title={t.lease_clause ?? ""}>Required by lease</Badge>}
                     {!t.diy && <Badge variant="outline">Pro recommended</Badge>}
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
-                  <p className="mt-1 text-xs text-muted-foreground">{t.item_name} · {frequencyLabel(t.frequency_months)}{t.season && t.season !== "Any" ? ` · ${t.season}` : ""}{t.est_minutes ? ` · ~${t.est_minutes} min` : ""}{t.last_done ? ` · last done ${t.last_done}` : ""}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t.item_name}{t.season && t.season !== "Any" ? ` · ${t.season}` : ""}{t.est_minutes ? ` · ~${t.est_minutes} min` : ""}{t.last_done ? ` · last done ${t.last_done}` : ""}</p>
                   {t.lease_clause && <p className="mt-1 text-xs italic text-muted-foreground">Lease: {t.lease_clause}</p>}
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-3">
