@@ -8,6 +8,8 @@ export const Route = createFileRoute("/privacy")({ staticData: { sitemap: true }
       { name: "description", content: "What Castle Keeper collects, why, who sees it, and the choices you have — including what can never be un-published." },
       { property: "og:title", content: "Privacy policy — Castle Keeper" },
       { property: "og:description", content: "What Castle Keeper collects, why, who sees it, and the choices you have." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Privacy,
@@ -16,7 +18,7 @@ export const Route = createFileRoute("/privacy")({ staticData: { sitemap: true }
 function Privacy() {
   return (
     <LegalPage title="Privacy policy">
-      <p className="text-xs text-muted-foreground">Last updated November 15, 2026 · The short version: we keep your castle's secrets. The chain keeps only what you tell it to.</p>
+      <p className="text-xs text-muted-foreground">Last updated November 16, 2026 · The short version: we keep your castle's secrets. The chain keeps only what you tell it to.</p>
 
       <section>
         <h2>What we collect</h2>
@@ -48,6 +50,11 @@ function Privacy() {
           <li><strong>honest.money</strong> — if you sign in with honest.money, they vouch for you to us.</li>
           <li><strong>File Fingerprint / public infrastructure</strong> — only if you choose to seal a file. See below. Twice.</li>
         </ul>
+      </section>
+
+      <section>
+        <h2>Help from the Honest Money Help Desk</h2>
+        <p>The Get help button connects to <a href="https://help.honest.money">help.honest.money</a>. Its help panel loads in the background when a page opens, so that service receives ordinary connection information such as your IP address and browser details even before you open the panel. Messages and contact details you choose to enter are processed by the help desk to answer your questions and handle support tickets. We do not automatically send your private home records or wallet credentials to it. The help desk is not a way to sign in, approve wallet activity or authorize account changes.</p>
       </section>
 
       <section>

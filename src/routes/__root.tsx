@@ -114,6 +114,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <body>
         {children}
         <Scripts />
+        <script async src="https://help.honest.money/api/public/widget.js" data-ecosystem="castle" data-folder="castle" data-brand-name="Castle Keeper" data-context="Castle Keeper" data-theme="auto" data-side="right" data-label="Get help" />
       </body>
     </html>
   );
