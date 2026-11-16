@@ -22,6 +22,7 @@ import { LabelScanDialog, type ItemLite } from "@/components/app/LabelScanDialog
 import { PlanProgress } from "@/components/app/PlanProgress";
 import { MaintenancePlan } from "@/components/app/MaintenancePlan";
 import { CustomizeHome } from "@/components/app/CustomizeHome";
+import type { TaskRecordMode } from "@/lib/task-records";
 
 export const Route = createFileRoute("/_authenticated/homes/$homeId")({ staticData: { sitemap: false },
   head: () => ({ meta: [{ title: "Home plan — Castle Keeper" }, { name: "description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:title", content: "Home plan — Castle Keeper" }, { property: "og:description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -41,6 +42,7 @@ function HomePage() {
   const plan = useServerFn(buildPlan);
   const [planning, setPlanning] = useState(false);
   const [logTask, setLogTask] = useState<TaskLite>(null);
+  const [logMode, setLogMode] = useState<TaskRecordMode>("done");
   const [logOpen, setLogOpen] = useState(false);
   const [scanItem, setScanItem] = useState<ItemLite | null>(null);
   const [tab, setTab] = useState("parts");
@@ -79,7 +81,7 @@ function HomePage() {
       </section>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Tasks</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
 
           <TabsContent value="parts" className="mt-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -110,7 +112,7 @@ function HomePage() {
             <div className="mb-4 flex flex-wrap justify-end gap-3">
               <Button asChild variant="outline"><Link to="/homes/$homeId/report" params={{ homeId }}><FileText className="h-4 w-4" /> Warranty proof report</Link></Button>
             </div>
-            <MaintenancePlan tasks={tasks.data ?? []} today={today} onDone={(t) => { setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} />
+            <MaintenancePlan tasks={tasks.data ?? []} today={today} onDone={(t) => { setLogMode("done"); setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} onRecord={(t, mode) => { setLogMode(mode); setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} />
             <div className="mt-6"><Button variant="outline" onClick={() => setTab("customize")}><Plus className="h-4 w-4" />3 · Customize — what did we miss?</Button></div>
             <div className="mt-6"><Disclaimer compact /></div>
           </TabsContent>
@@ -122,7 +124,7 @@ function HomePage() {
 
           <TabsContent value="log" className="mt-6">
             <div className="mb-4 flex justify-between"><p className="text-muted-foreground">Permanent records with fingerprinted photos and videos.</p>
-              <Button onClick={() => { setLogTask(null); setLogOpen(true); }}><Plus className="h-4 w-4" /> Log something</Button></div>
+              <Button onClick={() => { setLogMode("done"); setLogTask(null); setLogOpen(true); }}><Plus className="h-4 w-4" /> Log something</Button></div>
             <FFPanel homeId={homeId} assetId={home.data.ff_asset_id} publicUrl={home.data.ff_public_url} />
             <div className="grid gap-3">
               {entries.data?.length === 0 && <p className="text-muted-foreground">Nothing logged yet.</p>}
@@ -153,7 +155,7 @@ function HomePage() {
         </Tabs>
       </div>
       <LabelScanDialog item={scanItem} homeId={homeId} onClose={() => setScanItem(null)} />
-      <LogDialog open={logOpen} onOpenChange={setLogOpen} homeId={homeId} task={logTask} />
+      <LogDialog key={`${logTask?.id ?? "general"}-${logMode}-${logOpen}`} open={logOpen} onOpenChange={setLogOpen} homeId={homeId} task={logTask} mode={logMode} />
     </main>
   );
 }

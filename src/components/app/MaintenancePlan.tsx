@@ -1,4 +1,5 @@
-import { CalendarDays, CheckCircle2, ShieldCheck } from "lucide-react";
+import { CalendarDays, Camera, CheckCircle2, NotebookPen, ShieldCheck, SkipForward } from "lucide-react";
+import type { TaskRecordMode } from "@/lib/task-records";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -8,7 +9,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 type Task = Database["public"]["Tables"]["tasks"]["Row"];
 
-export function MaintenancePlan({ tasks, today, onDone }: { tasks: Task[]; today: string; onDone: (task: Task) => void }) {
+export function MaintenancePlan({ tasks, today, onDone, onRecord }: { tasks: Task[]; today: string; onDone: (task: Task) => void; onRecord: (task: Task, mode: TaskRecordMode) => void }) {
   if (!tasks.length) return <p className="text-muted-foreground">No plan yet — build one from the Parts tab.</p>;
   const sorted = [...tasks].sort((a, b) => a.next_due.localeCompare(b.next_due));
   const overdue = tasks.filter((t) => dueStatus(t.next_due, today) === "overdue").length;
@@ -17,8 +18,9 @@ export function MaintenancePlan({ tasks, today, onDone }: { tasks: Task[]; today
 
   return <div>
     <div className="mb-6 max-w-3xl">
-      <h2 className="text-2xl font-semibold">Your castle, one job at a time</h2>
+      <h2 className="text-2xl font-semibold">Your recurring tasks</h2>
       <p className="mt-2 text-muted-foreground">{tasks.length} recurring tasks across your home's upkeep calendar — not {tasks.length} jobs to tackle in one sitting. They're grouped by how often they repeat, not by when they're next due.</p>
+      <p className="mt-2 text-sm text-muted-foreground">Each completed task comes round again at its set frequency. Notes, photos and skipped-work records stay in your proof log without counting as completed maintenance.</p>
       <p className="mt-3 text-sm font-medium">{overdue > 0 ? `${overdue} overdue · ` : ""}{soon} due today or in the next 14 days · {tasks.length - overdue - soon} scheduled for later</p>
       {next && <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground"><CalendarDays className="mt-0.5 h-4 w-4 shrink-0" /><span>Earliest due: <span className="font-medium text-foreground">{next.title}</span> · {next.next_due}</span></p>}
       <p className="mt-2 text-sm text-muted-foreground">A new plan's dates are starting points, not proof that anything is broken. Keep any safety warnings and lease or warranty requirements in mind.</p>
@@ -57,9 +59,12 @@ export function MaintenancePlan({ tasks, today, onDone }: { tasks: Task[]; today
                   <p className="mt-1 text-xs text-muted-foreground">{t.item_name}{t.season && t.season !== "Any" ? ` · ${t.season}` : ""}{t.est_minutes ? ` · ~${t.est_minutes} min` : ""}{t.last_done ? ` · last done ${t.last_done}` : ""}</p>
                   {t.lease_clause && <p className="mt-1 text-xs italic text-muted-foreground">Lease: {t.lease_clause}</p>}
                 </div>
-                <div className="flex shrink-0 flex-wrap items-center gap-3">
+                <div className="flex shrink-0 flex-wrap items-center gap-2 sm:max-w-56">
                   <span className={`text-sm font-medium ${status === "overdue" ? "text-destructive" : status === "due-soon" ? "text-accent" : "text-muted-foreground"}`}>{status === "overdue" ? "Overdue " : "Due "}{t.next_due}</span>
                   <Button size="sm" onClick={() => onDone(t)}><CheckCircle2 className="h-4 w-4" />Done</Button>
+                  <Button size="sm" variant="outline" onClick={() => onRecord(t, "skip")}><SkipForward className="h-4 w-4" />Skip</Button>
+                  <Button size="sm" variant="outline" onClick={() => onRecord(t, "note")}><NotebookPen className="h-4 w-4" />Add note</Button>
+                  <Button size="sm" variant="outline" onClick={() => onRecord(t, "media")}><Camera className="h-4 w-4" />Photos/video</Button>
                 </div>
               </div>; })}
             </div>
