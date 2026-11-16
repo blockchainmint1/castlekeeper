@@ -13,12 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ManifestoRouteImport } from './routes/manifesto'
+import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SsoRouteImport } from './routes/sso'
 import { Route as TermsRouteImport } from './routes/terms'
-import { Route as AuthenticatedPlanRouteImport } from './routes/_authenticated/plan'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedWalletRouteImport } from './routes/_authenticated/wallet'
 import { Route as GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRouteImport } from './routes/guides.home-warranty-claim-denied-lack-of-maintenance'
@@ -54,6 +54,11 @@ const ManifestoRoute = ManifestoRouteImport.update({
   path: '/manifesto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlanRoute = PlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -78,11 +83,6 @@ const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
   getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedPlanRoute = AuthenticatedPlanRouteImport.update({
-  id: '/plan',
-  path: '/plan',
-  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
@@ -170,12 +170,12 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/manifesto': typeof ManifestoRoute
+  '/plan': typeof PlanRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
-  '/plan': typeof AuthenticatedPlanRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/guides/home-warranty-claim-denied-lack-of-maintenance': typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
@@ -196,12 +196,12 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/manifesto': typeof ManifestoRoute
+  '/plan': typeof PlanRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
-  '/plan': typeof AuthenticatedPlanRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/wallet': typeof AuthenticatedWalletRoute
   '/guides/home-warranty-claim-denied-lack-of-maintenance': typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
@@ -224,12 +224,12 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/auth': typeof AuthRoute
   '/manifesto': typeof ManifestoRoute
+  '/plan': typeof PlanRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/sso': typeof SsoRoute
   '/terms': typeof TermsRoute
-  '/_authenticated/plan': typeof AuthenticatedPlanRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/wallet': typeof AuthenticatedWalletRoute
   '/guides/home-warranty-claim-denied-lack-of-maintenance': typeof GuidesHomeWarrantyClaimDeniedLackOfMaintenanceRoute
@@ -252,12 +252,12 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/manifesto'
+    | '/plan'
     | '/pricing'
     | '/privacy'
     | '/sitemap.xml'
     | '/sso'
     | '/terms'
-    | '/plan'
     | '/settings'
     | '/wallet'
     | '/guides/home-warranty-claim-denied-lack-of-maintenance'
@@ -278,12 +278,12 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/manifesto'
+    | '/plan'
     | '/pricing'
     | '/privacy'
     | '/sitemap.xml'
     | '/sso'
     | '/terms'
-    | '/plan'
     | '/settings'
     | '/wallet'
     | '/guides/home-warranty-claim-denied-lack-of-maintenance'
@@ -305,12 +305,12 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/manifesto'
+    | '/plan'
     | '/pricing'
     | '/privacy'
     | '/sitemap.xml'
     | '/sso'
     | '/terms'
-    | '/_authenticated/plan'
     | '/_authenticated/settings'
     | '/_authenticated/wallet'
     | '/guides/home-warranty-claim-denied-lack-of-maintenance'
@@ -333,6 +333,7 @@ export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AuthRoute: typeof AuthRoute
   ManifestoRoute: typeof ManifestoRoute
+  PlanRoute: typeof PlanRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -379,6 +380,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ManifestoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/plan': {
+      id: '/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof PlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -413,13 +421,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/terms'
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/plan': {
-      id: '/_authenticated/plan'
-      path: '/plan'
-      fullPath: '/plan'
-      preLoaderRoute: typeof AuthenticatedPlanRouteImport
-      parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings': {
       id: '/_authenticated/settings'
@@ -530,7 +531,6 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
-  AuthenticatedPlanRoute: typeof AuthenticatedPlanRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedWalletRoute: typeof AuthenticatedWalletRoute
   AuthenticatedAdminBillingRoute: typeof AuthenticatedAdminBillingRoute
@@ -540,7 +540,6 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
-  AuthenticatedPlanRoute: AuthenticatedPlanRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedWalletRoute: AuthenticatedWalletRoute,
   AuthenticatedAdminBillingRoute: AuthenticatedAdminBillingRoute,
@@ -558,6 +557,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AuthRoute: AuthRoute,
   ManifestoRoute: ManifestoRoute,
+  PlanRoute: PlanRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
