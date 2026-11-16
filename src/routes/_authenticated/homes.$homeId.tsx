@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Camera, ExternalLink, FileText, Fingerprint, Loader2, Plus, Sparkles } from "lucide-react";
+import { AlertTriangle, Camera, ExternalLink, FileText, Fingerprint, Loader2, Plus, Sparkles, Boxes, SlidersHorizontal, ClipboardList } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { buildPlan } from "@/lib/home.functions";
 import { signMedia } from "@/lib/share.functions";
@@ -51,7 +51,8 @@ function HomePage() {
   const [logOpen, setLogOpen] = useState(false);
   const [serviceOpen, setServiceOpen] = useState(false);
   const [scanItem, setScanItem] = useState<ItemLite | null>(null);
-  const [tab, setTab] = useState("parts");
+  const [tab, setTab] = useState("keep");
+  const [keepView, setKeepView] = useState("plan");
   const needsLease = home.data?.occupancy === "rent" && !home.data?.lease;
   useEffect(() => { if (needsLease) setTab("lease"); }, [needsLease]);
 
@@ -67,7 +68,7 @@ function HomePage() {
   }
   async function makePlan() {
     setPlanning(true);
-    try { const r = await plan({ data: { homeId } }); toast.success(`Plan ready: ${r.count} tasks`); qc.invalidateQueries({ queryKey: ["tasks", homeId] }); setTab("plan"); }
+    try { const r = await plan({ data: { homeId } }); toast.success(`Plan ready: ${r.count} tasks`); qc.invalidateQueries({ queryKey: ["tasks", homeId] }); setTab("keep"); setKeepView("plan"); }
     catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't build plan"); } finally { setPlanning(false); }
   }
   const stat = (label: string, v: unknown) => v != null && v !== "" ? <div><div className="text-xs uppercase tracking-wide opacity-70">{label}</div><div className="font-display text-2xl">{String(v)}</div></div> : null;
@@ -87,14 +88,18 @@ function HomePage() {
       </section>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Tasks</TabsTrigger><TabsTrigger value="customize">3 · Customize</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="household">Household</TabsTrigger><TabsTrigger value="service">Service & receipts</TabsTrigger><TabsTrigger value="providers">Contracts & providers</TabsTrigger><TabsTrigger value="documents">File cabinet</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="keep">KEEP</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="household">Household</TabsTrigger><TabsTrigger value="service">Service & receipts</TabsTrigger><TabsTrigger value="providers">Contracts & providers</TabsTrigger><TabsTrigger value="documents">File cabinet</TabsTrigger><TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
 
           <TabsContent value="household" className="mt-6"><HouseholdPanel homeId={homeId} /></TabsContent>
-          <TabsContent value="parts" className="mt-6">
+          <TabsContent value="keep" className="mt-6">
+            <div className="mb-8 grid grid-cols-3 gap-3">
+              {[{ id: "parts", name: "Parts", icon: Boxes }, { id: "customize", name: "Customize", icon: SlidersHorizontal }, { id: "plan", name: "Plan", icon: ClipboardList }].map(({ id, name, icon: Icon }) => <Button key={id} variant={keepView === id ? "default" : "outline"} aria-pressed={keepView === id} onClick={() => setKeepView(id)} className="h-24 flex-col gap-2 rounded-lg px-2 text-base"><Icon className="h-6 w-6" />{name}</Button>)}
+            </div>
+            {keepView === "parts" && <div className="mb-10">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
               <div>
                 <h2 className="text-lg font-semibold">Part 1 · The Basics</h2>
-                <p className="text-muted-foreground">These are all the normal things we think your home has, or could have — turn off anything it doesn't. Add any extras in step 3 · Customize.</p>
+                <p className="text-muted-foreground">These are all the normal things we think your home has, or could have — turn off anything it doesn't. Add any extras under Customize.</p>
               </div>
               <Button onClick={makePlan} disabled={planning || !isOwner}>{planning ? <><Loader2 className="h-4 w-4 animate-spin" /> Building plan…</> : <><Sparkles className="h-4 w-4" /> {tasks.data?.length ? "Rebuild plan" : "Build my plan"}</>}</Button>
             </div>
@@ -113,20 +118,18 @@ function HomePage() {
                 </div>
               ))}
             </div>
-          </TabsContent>
+            </div>}
+            {keepView === "customize" && <div className="mb-10">
+              {isOwner ? <CustomizeHome homeId={homeId} items={items.data ?? []} planning={planning} onBuild={makePlan} /> : <p className="text-muted-foreground">The owner manages the home setup. You can assign tasks and record maintenance below.</p>}
+              {planning && <div className="mt-6"><PlanProgress count={(items.data ?? []).filter((i) => i.included).length} /></div>}
+            </div>}
 
-          <TabsContent value="plan" className="mt-6">
             <div className="mb-4 flex flex-wrap justify-end gap-3">
               <Button asChild variant="outline"><Link to="/homes/$homeId/report" params={{ homeId }}><FileText className="h-4 w-4" /> Warranty proof report</Link></Button>
             </div>
             <MaintenancePlan people={household.data?.people} userId={household.data?.userId} tasks={tasks.data ?? []} today={today} onDone={(t) => { setLogMode("done"); setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} onRecord={(t, mode) => { setLogMode(mode); setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} />
-            <div className="mt-6"><Button variant="outline" onClick={() => setTab("customize")}><Plus className="h-4 w-4" />3 · Customize — what did we miss?</Button></div>
+            
             <div className="mt-6"><Disclaimer compact /></div>
-          </TabsContent>
-
-          <TabsContent value="customize" className="mt-6">
-            {isOwner ? <CustomizeHome homeId={homeId} items={items.data ?? []} planning={planning} onBuild={makePlan} /> : <p className="text-muted-foreground">The owner manages the home setup. You can assign tasks and record maintenance from Tasks.</p>}
-            {planning && <div className="mt-6"><PlanProgress count={(items.data ?? []).filter((i) => i.included).length} /></div>}
           </TabsContent>
 
           <TabsContent value="service" className="mt-6">
