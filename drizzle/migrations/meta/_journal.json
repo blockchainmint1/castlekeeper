@@ -99,6 +99,13 @@
       "when": 1794790288853,
       "tag": "0013_membership_txc_charge_once",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794791392754,
+      "tag": "0014_property_plan_limits",
+      "breakpoints": true
     }
   ]
 }

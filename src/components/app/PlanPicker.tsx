@@ -45,6 +45,7 @@ export function PlanPicker({ onSkip, returnPath }: { onSkip?: () => void; return
         {PLANS.map((p) => (
           <div key={p.id} className={`flex flex-col rounded-md border p-4 ${current === p.id ? "border-primary" : ""}`}>
             <div className="font-semibold">{p.name}</div>
+            <p className="mt-1 text-sm font-medium text-primary">{p.features[0]}</p>
             <div className="mt-1 text-2xl font-bold">{p.price}<span className="text-sm font-normal text-muted-foreground">{p.per}</span></div>
             <p className="mt-2 flex-1 text-sm text-muted-foreground">{p.features.slice(-1)[0]}. {p.payg}.</p>
             {current === p.id ? <p className="mt-3 flex items-center gap-1 text-sm font-medium text-primary"><Check className="h-4 w-4" /> Your plan</p>

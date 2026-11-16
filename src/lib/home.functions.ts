@@ -46,6 +46,11 @@ export const analyzeAddress = createServerFn({ method: "POST" })
     return { address, occupancy: d.occupancy === "rent" ? ("rent" as const) : ("own" as const) };
   })
   .handler(async ({ data, context }) => {
+    const { data: allowance, error: allowanceError } = await context.supabase.rpc("my_property_allowance");
+    if (allowanceError) throw new Error("Couldn't check your property allowance. Please try again.");
+    const quota = allowance?.[0];
+    if (!quota) throw new Error("Couldn't check your property allowance.");
+    if (quota.property_limit !== null && quota.property_count >= quota.property_limit) throw new Error(`Your plan allows ${quota.property_limit} ${quota.property_limit === 1 ? "property" : "properties"}. Upgrade before surveying another castle.`);
     const { aiText, aiJson } = await import("@/lib/ai.server");
     await (await import("@/lib/txc-wallet.server")).assertCanUseAi(context.userId);
     const bill = { userId: context.userId, feature: "address_survey" };

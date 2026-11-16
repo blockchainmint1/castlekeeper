@@ -26,6 +26,9 @@ function Homes() {
   const skipPlans = () => { localStorage.setItem("ck_plan_prompt_done", "1"); setShowPlans(false); };
   const [occupancy, setOccupancy] = useState<"own" | "rent">("own");
   const homes = useQuery({ queryKey: ["homes"], queryFn: async () => (await supabase.from("homes").select("id,address,created_at").order("created_at", { ascending: false })).data ?? [] });
+  const allowance = useQuery({ queryKey: ["property-allowance"], refetchInterval: 10_000, queryFn: async () => { const { data, error } = await supabase.rpc("my_property_allowance"); if (error) throw error; return data?.[0] ?? null; } });
+  const quota = allowance.data;
+  const full = !!quota && quota.property_limit !== null && quota.property_count >= quota.property_limit;
 
   async function go(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
@@ -39,6 +42,7 @@ function Homes() {
     <main className="mx-auto max-w-4xl px-6 py-12">
       <section className="mb-10">
         <h1 className="text-3xl font-bold">Your realm</h1>
+        {quota && <p className="mt-2 text-sm text-muted-foreground">{quota.property_count} {quota.property_count === 1 ? "property" : "properties"} · {quota.property_limit === null ? "Unlimited property allowance" : `${quota.property_limit} allowed on your plan`}</p>}
         <div className="mt-4 grid gap-3">
           {homes.data?.length === 0 && <p className="text-muted-foreground">No homes yet.</p>}
           {homes.data?.map((h) => (
@@ -57,6 +61,8 @@ function Homes() {
       )}
       <h2 className="text-4xl font-bold">Claim your castle</h2>
       <p className="mt-2 text-muted-foreground">We'll look up the listing and local conditions, then suggest what needs looking after.</p>
+      {full && <p className="mt-4 text-sm text-primary">Your property allowance is full. Your existing homes stay available. <Link to="/wallet" className="font-semibold underline">Upgrade your plan</Link> to add another castle.</p>}
+      {allowance.isError && <p className="mt-4 text-sm text-destructive">Couldn't check your allowance. Please refresh before adding a home.</p>}
       <div className="mt-6 inline-flex rounded-lg border bg-card p-1" role="radiogroup" aria-label="Own or rent">
         {(["own", "rent"] as const).map((o) => (
           <button key={o} type="button" role="radio" aria-checked={occupancy === o} onClick={() => setOccupancy(o)}
@@ -66,7 +72,7 @@ function Homes() {
       {occupancy === "rent" && <p className="mt-3 text-sm text-muted-foreground">Next you'll upload your lease — we'll spell out exactly what's on you, so you don't end up in default or footing a costly repair bill.</p>}
       <form onSubmit={go} className="mt-6 flex flex-col gap-3 sm:flex-row">
         <AddressAutocomplete value={address} onChange={setAddress} />
-        <Button size="lg" disabled={busy} className="h-11">{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Surveying…</> : "Survey my castle"}</Button>
+        <Button size="lg" disabled={busy || full || !quota} className="h-11">{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Surveying…</> : "Survey my castle"}</Button>
       </form>
       {busy && <SurveyProgress address={address} />}
     </main>

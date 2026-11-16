@@ -860,7 +860,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_property_allowance: {
+        Args: never
+        Returns: {
+          property_count: number
+          property_limit: number
+        }[]
+      }
       next_wallet_index: { Args: never; Returns: number }
+      property_allowance_for: { Args: { _user_id: string }; Returns: number }
     }
     Enums: {
       app_role: "admin" | "user"

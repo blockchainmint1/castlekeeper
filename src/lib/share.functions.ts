@@ -125,11 +125,22 @@ export const acceptTransfer = createServerFn({ method: "POST" }).middleware([req
     const { data: t } = await supabaseAdmin.from("home_transfers").select("*").eq("token", data.token).maybeSingle();
     if (!t || transferState(t) !== "open") return { ok: false as const, error: "This hand-over link has expired or was already used." };
     if (t.from_user === context.userId) return { ok: false as const, error: "You already own this castle — send the link to the buyer." };
+    const { data: allowance, error: allowanceError } = await context.supabase.rpc("my_property_allowance");
+    const quota = allowance?.[0];
+    if (allowanceError || !quota) throw new Error("Couldn't check your property allowance.");
+    if (quota.property_limit !== null && quota.property_count >= quota.property_limit) return { ok: false as const, error: "Your property allowance is full. Upgrade your plan before accepting this home." };
     const now = new Date().toISOString();
     // Claim first so the link can only be used once.
     const { data: claimed } = await supabaseAdmin.from("home_transfers").update({ accepted_by: context.userId, accepted_at: now }).eq("id", t.id).is("accepted_at", null).is("cancelled_at", null).select("id");
     if (!claimed?.length) return { ok: false as const, error: "This hand-over link was already used." };
     const hid = t.home_id;
+    // Move the home first: the quota trigger can reject concurrent over-limit transfers.
+    // Roll back the link claim on rejection before any seller records are changed.
+    const { error: moveError } = await supabaseAdmin.from("homes").update({ user_id: context.userId, occupancy: "own", lease: null, lease_path: null }).eq("id", hid);
+    if (moveError) {
+      await supabaseAdmin.from("home_transfers").update({ accepted_by: null, accepted_at: null }).eq("id", t.id).eq("accepted_by", context.userId).eq("accepted_at", now);
+      throw new Error(moveError.message);
+    }
     // Seller's private items don't travel: AI chat, lease, lease-only duties, share links.
     await supabaseAdmin.from("helper_messages").delete().eq("home_id", hid);
     await supabaseAdmin.from("tasks").delete().eq("home_id", hid).eq("lease_required", true);
@@ -137,8 +148,6 @@ export const acceptTransfer = createServerFn({ method: "POST" }).middleware([req
     await supabaseAdmin.from("telegram_links").update({ default_home_id: null }).eq("default_home_id", hid);
     await supabaseAdmin.from("tasks").update({ user_id: context.userId }).eq("home_id", hid);
     await supabaseAdmin.from("home_items").update({ user_id: context.userId }).eq("home_id", hid);
-    const { error } = await supabaseAdmin.from("homes").update({ user_id: context.userId, occupancy: "own", lease: null, lease_path: null }).eq("id", hid);
-    if (error) throw new Error(error.message);
     // Maintenance records (log_entries/log_media) stay untouched — append-only, still credited to who logged them.
     return { ok: true as const, homeId: hid };
   });
