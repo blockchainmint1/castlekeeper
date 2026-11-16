@@ -67,12 +67,13 @@ export function planTier(s: { status: string; current_period_end: string | null;
 /** Telegram is a member feature (monthly or yearly). */
 export const tierHasTelegram = (t: PlanTier) => t !== "free";
 
-/** Monthly membership is paid from the TXC balance: $9 per 30 days. */
-export const MONTHLY_MEMBERSHIP_USD = 9;
-export const MEMBERSHIP_DAYS = 30;
-export function membershipTxc(rate: number) { return usdToTxc(MONTHLY_MEMBERSHIP_USD, rate); }
-export function canAffordMembership(availableTxc: number, rate: number) { return availableTxc >= membershipTxc(rate); }
-export function nextPeriodEnd(from: Date) { return new Date(from.getTime() + MEMBERSHIP_DAYS * 86400_000); }
+/** Membership is paid from the TXC balance: $9 per 30 days, or $99 per 365 days. Cards only ever buy credit packs. */
+export type MembershipPlan = "monthly" | "yearly";
+export const MEMBERSHIP_USD: Record<MembershipPlan, number> = { monthly: 9, yearly: 99 };
+export const MEMBERSHIP_DAYS: Record<MembershipPlan, number> = { monthly: 30, yearly: 365 };
+export function membershipTxc(rate: number, plan: MembershipPlan = "monthly") { return usdToTxc(MEMBERSHIP_USD[plan], rate); }
+export function canAffordMembership(availableTxc: number, rate: number, plan: MembershipPlan = "monthly") { return availableTxc >= membershipTxc(rate, plan); }
+export function nextPeriodEnd(from: Date, plan: MembershipPlan = "monthly") { return new Date(from.getTime() + MEMBERSHIP_DAYS[plan] * 86400_000); }
 /** A TXC-paid membership renews once its period is over, unless the member cancelled. */
 export function txcRenewalDue(s: { status: string; current_period_end: string | null; cancel_at_period_end: boolean | null }, now = Date.now()) {
   return s.status === "active" && !s.cancel_at_period_end && !!s.current_period_end && new Date(s.current_period_end).getTime() <= now;

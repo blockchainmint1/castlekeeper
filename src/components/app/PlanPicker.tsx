@@ -6,7 +6,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { UsageCheckout } from "@/components/app/UsageCheckout";
-import { getMyMembership, getMembershipQuote, startMonthlyFromCredits, setMonthlyCancelled } from "@/lib/billing.functions";
+import { getMyMembership, getMembershipQuote, startMembershipFromCredits, setMembershipCancelled } from "@/lib/billing.functions";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { createPortalSession } from "@/lib/payments.functions";
@@ -22,7 +22,7 @@ export function PlanPicker({ onSkip, returnPath }: { onSkip?: () => void; return
   const current = m.data?.active ? m.data.sub?.price_id : "free";
 
   const qc = useQueryClient();
-  const cancelTxc = useServerFn(setMonthlyCancelled);
+  const cancelTxc = useServerFn(setMembershipCancelled);
   const viaTxc = m.data?.sub?.environment === "txc";
   async function manage() {
     if (viaTxc) {
@@ -62,41 +62,43 @@ export function PlanPicker({ onSkip, returnPath }: { onSkip?: () => void; return
       <Dialog open={buying !== null} onOpenChange={(o) => { if (!o) setBuying(null); }}>
         <DialogContent className="max-h-[90vh] max-w-lg overflow-y-auto">
           <DialogHeader><DialogTitle>Castle Keeper membership</DialogTitle></DialogHeader>
-          {buying === "member_monthly" && <MonthlyFromCredits returnPath={returnPath} onDone={() => { setBuying(null); qc.invalidateQueries({ queryKey: ["membership"] }); }} />}
-          {buying === "member_yearly" && <UsageCheckout key={buying} priceId={buying} returnPath={`${returnPath}${returnPath.includes("?") ? "&" : "?"}member=success`} />}
+          {buying && <MembershipFromCredits key={buying} plan={buying === "member_yearly" ? "yearly" : "monthly"} returnPath={returnPath} onDone={() => { setBuying(null); qc.invalidateQueries({ queryKey: ["membership"] }); }} />}
         </DialogContent>
       </Dialog>
     </section>
   );
 }
 
-function MonthlyFromCredits({ returnPath, onDone }: { returnPath: string; onDone: () => void }) {
+function MembershipFromCredits({ plan, returnPath, onDone }: { plan: "monthly" | "yearly"; returnPath: string; onDone: () => void }) {
   const quote = useServerFn(getMembershipQuote);
-  const start = useServerFn(startMonthlyFromCredits);
-  const q = useQuery({ queryKey: ["membership-quote"], queryFn: () => quote(), refetchInterval: 10_000 });
+  const start = useServerFn(startMembershipFromCredits);
+  const q = useQuery({ queryKey: ["membership-quote", plan], queryFn: () => quote({ data: { plan } }), refetchInterval: 10_000 });
   const [busy, setBusy] = useState(false);
   if (!q.data) return <p className="text-sm text-muted-foreground">Checking your credits…</p>;
   if (!q.data.configured) return <p className="text-sm">Credits aren't switched on yet.</p>;
   const { txc, available } = q.data;
   const enough = available >= txc;
+  const yearly = plan === "yearly";
+  const usd = yearly ? 99 : 9;
+  const pack = yearly ? "usage_50" : "usage_10";
   async function go() {
     setBusy(true);
     try {
-      const r = await start();
+      const r = await start({ data: { plan } });
       if ("error" in r) throw new Error(r.error);
-      if ("needCredits" in r) { toast.error("Not enough credits yet — add a $10 pack first."); q.refetch(); return; }
-      toast.success("Welcome, member. $9 of credits taken for this month.");
+      if ("needCredits" in r) { toast.error(`Not enough credits yet — add a $${yearly ? 50 : 10} pack first.`); q.refetch(); return; }
+      toast.success(`Welcome, member. $${usd} of credits taken for this ${yearly ? "year" : "month"}.`);
       onDone();
     } catch (e) { toast.error(e instanceof Error ? e.message : "Couldn't start membership"); } finally { setBusy(false); }
   }
   return (
     <div className="space-y-4 text-sm">
-      <p>The Monthly plan is <b>$9 every 30 days</b>, taken from your credits — about <b>{txc.toFixed(2)} TXC</b> at today's price. Cancel any time; you keep it until the month ends. If your credits run short at renewal, you simply drop back to Free.</p>
+      <p>The {yearly ? "Yearly" : "Monthly"} plan is <b>${usd} every {yearly ? "year" : "30 days"}</b>, taken from your credits — about <b>{txc.toFixed(2)} TXC</b> at today's price. Cancel any time; you keep it until the period ends. If your credits run short at renewal, you simply drop back to Free.</p>
       <p>You have <b>{available.toFixed(2)} TXC</b> available.</p>
-      {enough ? <Button disabled={busy} onClick={() => void go()}>{busy ? "Starting…" : "Start Monthly from my credits"}</Button> : (
+      {enough ? <Button disabled={busy} onClick={() => void go()}>{busy ? "Starting…" : `Start ${yearly ? "Yearly" : "Monthly"} from my credits`}</Button> : (
         <>
-          <p className="font-medium">First, add a $10 pack of credits. Once it lands, come back and press Start.</p>
-          <UsageCheckout priceId="usage_10" returnPath={`${returnPath}${returnPath.includes("?") ? "&" : "?"}topup=success`} />
+          <p className="font-medium">First, add a ${yearly ? 50 : 10} pack of credits{yearly ? " (two of these cover the year)" : ""}. Once it lands, come back and press Start.</p>
+          <UsageCheckout priceId={pack} returnPath={`${returnPath}${returnPath.includes("?") ? "&" : "?"}topup=success`} />
         </>
       )}
     </div>

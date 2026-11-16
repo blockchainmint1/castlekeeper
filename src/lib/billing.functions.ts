@@ -115,25 +115,27 @@ export const getMyMembership = createServerFn({ method: "POST" })
     return { active: membershipActive(s), sub: s };
   });
 
-export const startMonthlyFromCredits = createServerFn({ method: "POST" })
+export const startMembershipFromCredits = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ plan: z.enum(["monthly", "yearly"]) }).parse(d))
+  .handler(async ({ data, context }) => {
     const w = await import("@/lib/txc-wallet.server");
-    try { await w.startTxcMembership(context.userId); return { ok: true as const }; }
+    try { await w.startTxcMembership(context.userId, data.plan); return { ok: true as const }; }
     catch (e) { const m = e instanceof Error ? e.message : String(e); return m === "NEED_CREDITS" ? { needCredits: true as const } : { error: m }; }
   });
 
 export const getMembershipQuote = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((d) => z.object({ plan: z.enum(["monthly", "yearly"]) }).parse(d))
+  .handler(async ({ data, context }) => {
     const w = await import("@/lib/txc-wallet.server");
     const { membershipTxc } = await import("@/lib/billing-rules");
     if (!w.seedConfigured()) return { configured: false as const };
     const [{ usd: rate }, available] = await Promise.all([w.getLiveTxcPrice(), w.availableBalance(context.userId)]);
-    return { configured: true as const, txc: membershipTxc(rate), available };
+    return { configured: true as const, txc: membershipTxc(rate, data.plan), available };
   });
 
-export const setMonthlyCancelled = createServerFn({ method: "POST" })
+export const setMembershipCancelled = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) => z.object({ cancel: z.boolean() }).parse(d))
   .handler(async ({ data, context }) => {

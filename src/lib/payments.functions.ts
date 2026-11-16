@@ -9,7 +9,8 @@ export const createUsageCheckout = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d) =>
     z.object({
-      priceId: z.enum(["usage_10", "usage_25", "usage_50", "member_monthly", "member_yearly"]),
+      // Cards only ever buy TXC credit packs; membership is deducted from the balance.
+      priceId: z.enum(["usage_10", "usage_25", "usage_50"]),
       environment: z.enum(["sandbox", "live"]),
       returnUrl: z.string().url(),
     }).parse(d),

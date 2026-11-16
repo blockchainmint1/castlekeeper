@@ -10,7 +10,7 @@ export const PLANS = [
   { id: "member_monthly", name: "Monthly", price: "$9", per: "/month from credits", rate: 0.35, blurb: "For the keeper who checks in.",
     features: ["Everything in Free", "Weather watch: freeze, hail and storm alerts (arriving soon)", "Telegram: chat with the Keeper and log jobs with a photo from your phone"],
     payg: `Pay as you go at 65% off (about ${pct(0.35)} a question)` },
-  { id: "member_yearly", name: "Yearly", price: "$99", per: "/year", rate: 0.15, blurb: "For the keeper who means it. Two months free.",
+  { id: "member_yearly", name: "Yearly", price: "$99", per: "/year from credits", rate: 0.15, blurb: "For the keeper who means it. Two months free.",
     features: ["Everything in Monthly", "Two months free compared with paying monthly", "First in line for new tools as they arrive"],
     payg: `Pay as you go at 85% off (about ${pct(0.15)} a question)` },
 ] as const;

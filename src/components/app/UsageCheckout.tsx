@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { getStripe, getStripeEnvironment } from "@/lib/stripe";
 import { createUsageCheckout } from "@/lib/payments.functions";
 
-export function UsageCheckout({ priceId, returnPath }: { priceId: "usage_10" | "usage_25" | "usage_50" | "member_monthly" | "member_yearly"; returnPath?: string }) {
+export function UsageCheckout({ priceId, returnPath }: { priceId: "usage_10" | "usage_25" | "usage_50"; returnPath?: string }) {
   const create = useServerFn(createUsageCheckout);
   const fetchClientSecret = useCallback(async () => {
     const result = await create({
