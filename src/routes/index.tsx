@@ -1,6 +1,6 @@
 import { DISCLAIMER } from "@/lib/home.functions";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Camera, CalendarCheck, Fingerprint, MapPin, ShieldCheck, Sparkles } from "lucide-react";
+import { Camera, CalendarCheck, Fingerprint, MapPin, ScrollText, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/app/Brand";
 import { Footer } from "@/components/app/Footer";
@@ -73,6 +73,17 @@ function Landing() {
           <div className="flex items-center gap-4 rounded-lg bg-card p-6 shadow-card">
             <Fingerprint className="h-12 w-12 shrink-0 text-primary" />
             <div className="text-sm"><div className="font-semibold">HVAC spring service — 3 photos</div><div className="mt-1 break-all font-mono text-xs text-muted-foreground">sha256 9f2c…a41e · logged Apr 12 · permanent</div></div>
+          </div>
+        </section>
+        <section className="mt-20 grid items-center gap-10 rounded-lg border bg-secondary p-10 md:grid-cols-2">
+          <div className="flex items-center gap-4 rounded-lg bg-card p-6 shadow-card">
+            <ScrollText className="h-12 w-12 shrink-0 text-primary" />
+            <div className="text-sm"><div className="font-semibold">Lease uploaded — 6 tenant duties found</div><div className="mt-1 text-xs text-muted-foreground">"Tenant shall replace HVAC filters monthly" — §7.2 · reminder set</div></div>
+          </div>
+          <div>
+            <h2 className="text-3xl font-bold">Renting? The castle still needs a keeper.</h2>
+            <p className="mt-4 text-muted-foreground">Just because you don't hold the deed doesn't mean you're not responsible to maintain the castle — check your lease! Upload it and Castle Keeper reads the fine print, pulls out every upkeep duty you're on the hook for, and turns them into reminders — so a missed filter never becomes a costly repair bill or a fight over your deposit.</p>
+            <div className="mt-6"><Button asChild variant="hero" size="lg"><Link to="/auth">Check your lease</Link></Button></div>
           </div>
         </section>
       </main>
