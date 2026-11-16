@@ -1,0 +1,69 @@
+import { CalendarDays, CheckCircle2, ShieldCheck } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { dueStatus, frequencyLabel } from "@/lib/schedule";
+import { PLAN_SECTIONS, planSectionFor } from "@/lib/plan-sections";
+import type { Database } from "@/integrations/supabase/types";
+
+type Task = Database["public"]["Tables"]["tasks"]["Row"];
+
+export function MaintenancePlan({ tasks, today, onDone }: { tasks: Task[]; today: string; onDone: (task: Task) => void }) {
+  if (!tasks.length) return <p className="text-muted-foreground">No plan yet — build one from the Parts tab.</p>;
+  const sorted = [...tasks].sort((a, b) => a.next_due.localeCompare(b.next_due));
+  const overdue = tasks.filter((t) => dueStatus(t.next_due, today) === "overdue").length;
+  const soon = tasks.filter((t) => dueStatus(t.next_due, today) === "due-soon").length;
+  const next = sorted[0];
+
+  return <div>
+    <div className="mb-6 max-w-3xl">
+      <h2 className="text-2xl font-semibold">Your castle, one job at a time</h2>
+      <p className="mt-2 text-muted-foreground">{tasks.length} recurring tasks across your home's upkeep calendar — not {tasks.length} jobs to tackle in one sitting. Small habits, seasonal jobs and professional visits each have their place.</p>
+      <p className="mt-3 text-sm font-medium">{overdue > 0 ? `${overdue} overdue · ` : ""}{soon} due today or in the next 14 days · {tasks.length - overdue - soon} scheduled for later</p>
+      {next && <p className="mt-2 flex items-start gap-2 text-sm text-muted-foreground"><CalendarDays className="mt-0.5 h-4 w-4 shrink-0" /><span>Earliest due: <span className="font-medium text-foreground">{next.title}</span> · {next.next_due}</span></p>}
+      <p className="mt-2 text-sm text-muted-foreground">A new plan's dates are starting points, not proof that anything is broken. Keep any safety warnings and lease or warranty requirements in mind.</p>
+    </div>
+    <Accordion type="multiple" className="border-t">
+      {PLAN_SECTIONS.map((section) => {
+        const list = sorted.filter((t) => planSectionFor(t) === section.id);
+        if (!list.length) return null;
+        const late = list.filter((t) => dueStatus(t.next_due, today) === "overdue").length;
+        const near = list.filter((t) => dueStatus(t.next_due, today) === "due-soon").length;
+        return <AccordionItem key={section.id} value={section.id}>
+          <AccordionTrigger className="gap-4 py-5 hover:no-underline">
+            <span className="min-w-0 flex-1">
+              <span className="flex flex-wrap items-center gap-2"><span className="text-lg font-semibold">{section.title}</span><Badge variant="secondary">{list.length} {list.length === 1 ? "task" : "tasks"}</Badge></span>
+              <span className="mt-1 block max-w-3xl text-sm font-normal text-muted-foreground">{section.description}</span>
+              <span className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                {late > 0 && <span className="text-destructive">{late} overdue</span>}
+                {near > 0 && <span className="text-accent">{near} due within 14 days</span>}
+                {late === 0 && near === 0 && <span className="text-muted-foreground">Scheduled for later</span>}
+                <span className="text-muted-foreground">Earliest due {list[0]?.next_due}</span>
+              </span>
+            </span>
+          </AccordionTrigger>
+          <AccordionContent>
+            <div className="grid gap-3">
+              {list.map((t) => { const status = dueStatus(t.next_due, today); return <div key={t.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2"><h3 className="font-semibold">{t.title}</h3>
+                    {t.warranty_critical && <Badge className="bg-accent text-accent-foreground"><ShieldCheck className="mr-1 h-3 w-3" />Warranty proof</Badge>}
+                    {t.lease_required && <Badge variant="secondary" title={t.lease_clause ?? ""}>Required by lease</Badge>}
+                    {!t.diy && <Badge variant="outline">Pro recommended</Badge>}
+                  </div>
+                  <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">{t.item_name} · {frequencyLabel(t.frequency_months)}{t.season && t.season !== "Any" ? ` · ${t.season}` : ""}{t.est_minutes ? ` · ~${t.est_minutes} min` : ""}{t.last_done ? ` · last done ${t.last_done}` : ""}</p>
+                  {t.lease_clause && <p className="mt-1 text-xs italic text-muted-foreground">Lease: {t.lease_clause}</p>}
+                </div>
+                <div className="flex shrink-0 flex-wrap items-center gap-3">
+                  <span className={`text-sm font-medium ${status === "overdue" ? "text-destructive" : status === "due-soon" ? "text-accent" : "text-muted-foreground"}`}>{status === "overdue" ? "Overdue " : "Due "}{t.next_due}</span>
+                  <Button size="sm" onClick={() => onDone(t)}><CheckCircle2 className="h-4 w-4" />Done</Button>
+                </div>
+              </div>; })}
+            </div>
+          </AccordionContent>
+        </AccordionItem>;
+      })}
+    </Accordion>
+  </div>;
+}

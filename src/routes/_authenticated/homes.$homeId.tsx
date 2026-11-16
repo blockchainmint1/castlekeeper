@@ -3,15 +3,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, CheckCircle2, Camera, ExternalLink, FileText, Fingerprint, Loader2, Plus, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, Camera, ExternalLink, FileText, Fingerprint, Loader2, Plus, Sparkles } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { buildPlan } from "@/lib/home.functions";
 import { signMedia } from "@/lib/share.functions";
 import { SharePanel } from "@/components/app/SharePanel";
-import { complianceScore, dueStatus, frequencyLabel } from "@/lib/schedule";
+import { complianceScore } from "@/lib/schedule";
 import { todayISO } from "@/lib/dates";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { LogDialog, type TaskLite } from "@/components/app/LogDialog";
@@ -21,9 +20,10 @@ import { LeasePanel } from "@/components/app/LeasePanel";
 import { FFPanel, SealButton, useSeals } from "@/components/app/FFPanel";
 import { LabelScanDialog, type ItemLite } from "@/components/app/LabelScanDialog";
 import { PlanProgress } from "@/components/app/PlanProgress";
+import { MaintenancePlan } from "@/components/app/MaintenancePlan";
 
 export const Route = createFileRoute("/_authenticated/homes/$homeId")({ staticData: { sitemap: false },
-  head: () => ({ meta: [{ title: "Home plan — Castle Keeper" }, { name: "description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:title", content: "Home plan — Castle Keeper" }, { property: "og:description", content: "Upkeep plan, proof log and AI help for this home." }] }),
+  head: () => ({ meta: [{ title: "Home plan — Castle Keeper" }, { name: "description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:title", content: "Home plan — Castle Keeper" }, { property: "og:description", content: "Upkeep plan, proof log and AI help for this home." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: HomePage,
 });
 
@@ -78,7 +78,7 @@ function HomePage() {
       </section>
       <div className="mx-auto max-w-6xl px-6 py-8">
         <Tabs value={tab} onValueChange={setTab}>
-          <TabsList><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
+          <TabsList className="h-auto max-w-full flex-wrap justify-start"><TabsTrigger value="parts">1 · Parts</TabsTrigger><TabsTrigger value="plan">2 · Plan</TabsTrigger>{home.data.occupancy === "rent" && <TabsTrigger value="lease">Your lease</TabsTrigger>}<TabsTrigger value="log">Proof log</TabsTrigger><TabsTrigger value="ask">Ask the Keeper</TabsTrigger><TabsTrigger value="about">Home facts</TabsTrigger></TabsList>
 
           <TabsContent value="parts" className="mt-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
@@ -93,7 +93,7 @@ function HomePage() {
               {grouped.map(([cat, list]) => (
                 <div key={cat} className="rounded-lg border bg-card p-5 shadow-card">
                   <h3 className="mb-3 text-lg font-semibold">{cat}</h3>
-                  <ul className="divide-y">{list!.map((i) => (
+                  <ul className="divide-y">{list?.map((i) => (
                     <li key={i.id} className="flex items-start justify-between gap-4 py-3">
                       <div className={i.included ? "" : "opacity-50"}><div className="font-medium">{i.name}</div>{i.details && <div className="text-sm text-muted-foreground">{i.details}</div>}
                         {(i.brand || i.model) && <div className="mt-1 text-xs font-medium text-primary">{[i.brand, i.model].filter(Boolean).join(" ")}{i.serial ? ` · S/N ${i.serial}` : ""}{i.manufactured ? ` · ${i.manufactured}` : ""}</div>}
@@ -106,28 +106,10 @@ function HomePage() {
           </TabsContent>
 
           <TabsContent value="plan" className="mt-6">
-            <div className="mb-4 flex flex-wrap justify-between gap-3">
-              <p className="text-muted-foreground">{tasks.data?.length ? `${tasks.data.length} tasks, soonest first.` : "No plan yet — build one from the Parts tab."}</p>
+            <div className="mb-4 flex flex-wrap justify-end gap-3">
               <Button asChild variant="outline"><Link to="/homes/$homeId/report" params={{ homeId }}><FileText className="h-4 w-4" /> Warranty proof report</Link></Button>
             </div>
-            <div className="grid gap-3">
-              {tasks.data?.map((t) => { const s = dueStatus(t.next_due, today); return (
-                <div key={t.id} className="flex flex-col gap-3 rounded-lg border bg-card p-4 shadow-card sm:flex-row sm:items-center">
-                  <div className="flex-1">
-                    <div className="flex flex-wrap items-center gap-2"><span className="font-semibold">{t.title}</span>
-                      {t.warranty_critical && <Badge className="bg-accent text-accent-foreground"><ShieldCheck className="mr-1 h-3 w-3" />Warranty proof</Badge>}
-                      {t.lease_required && <Badge variant="secondary" title={t.lease_clause ?? ""}>Required by lease</Badge>}
-                      {!t.diy && <Badge variant="outline">Pro recommended</Badge>}</div>
-                    <p className="mt-1 text-sm text-muted-foreground">{t.description}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{t.item_name} · {frequencyLabel(t.frequency_months)}{t.season && t.season !== "Any" ? ` · ${t.season}` : ""}{t.est_minutes ? ` · ~${t.est_minutes} min` : ""}{t.last_done ? ` · last done ${t.last_done}` : ""}</p>
-                    {t.lease_clause && <p className="mt-1 text-xs italic text-muted-foreground">Lease: {t.lease_clause}</p>}
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className={`text-sm font-medium ${s === "overdue" ? "text-destructive" : s === "due-soon" ? "text-accent" : "text-muted-foreground"}`}>{s === "overdue" ? "Overdue " : "Due "}{t.next_due}</span>
-                    <Button size="sm" onClick={() => { setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }}><CheckCircle2 className="h-4 w-4" /> Done</Button>
-                  </div>
-                </div>); })}
-            </div>
+            <MaintenancePlan tasks={tasks.data ?? []} today={today} onDone={(t) => { setLogTask({ id: t.id, title: t.title, frequency_months: t.frequency_months }); setLogOpen(true); }} />
             <div className="mt-6"><Disclaimer compact /></div>
           </TabsContent>
 

@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Castle Keeper rules
+- Maintenance plan display groups tasks with the pure plan-sections helper and a separate MaintenancePlan view; grouping never alters due dates, safety advice or saved records, so a calmer presentation preserves proof integrity.
 - Maintenance proof (log_entries, log_media, storage objects) is append-only: no update/delete grants or policies, so records stay trustworthy for warranty companies.
 - AI calls live in src/lib/ai.server.ts and are only invoked from requireSupabaseAuth server functions in src/lib/home.functions.ts; the address lookup is a two-step web-search research call then strict json_schema structuring.
 - Schedule/compliance rules are pure functions in src/lib/schedule.ts with tests in src/test/schedule.test.ts.

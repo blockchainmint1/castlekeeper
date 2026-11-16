@@ -1,4 +1,5 @@
 # Castle Keeper roadmap
+- [x] Break the maintenance plan into explained, expandable sections without changing task dates or records.
 - [x] Address → AI home profile (real listing data) → select/deselect systems
 - [x] AI upkeep plan with schedule
 - [x] Log work with photo/video proof + fingerprints (append-only)
