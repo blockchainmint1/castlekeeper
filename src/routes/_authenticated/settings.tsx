@@ -3,7 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Send, Bell, MessageSquare, Camera } from "lucide-react";
+import { Send, Bell, MessageSquare, Camera, Mail, ExternalLink } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -47,6 +48,7 @@ function SettingsPage() {
   return (
     <main className="mx-auto max-w-3xl px-6 py-10">
       <h1 className="text-4xl font-bold">Settings</h1>
+      <ProfileCard />
       <section className="mt-8 rounded-lg border bg-card p-6 shadow-card">
         <h2 className="flex items-center gap-2 text-xl font-semibold"><Send className="h-5 w-5 text-accent" /> Telegram</h2>
         <p className="mt-1 text-sm text-muted-foreground">Get reminders on your phone, ask the Keeper anything, snap photos for advice, and log jobs with proof — all from Telegram.</p>
@@ -99,5 +101,22 @@ function SettingsPage() {
         )}
       </section>
     </main>
+  );
+}
+
+function ProfileCard() {
+  const { data: email } = useQuery({ queryKey: ["my-email"], queryFn: async () => (await supabase.auth.getUser()).data.user?.email ?? null });
+  return (
+    <section className="mt-8 rounded-lg border bg-card p-6 shadow-card">
+      <h2 className="flex items-center gap-2 text-xl font-semibold"><Mail className="h-5 w-5 text-accent" /> Profile</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Email notifications go to the address on your honest.money profile. It updates here each time you sign in.</p>
+      <div className="mt-4 rounded-md border bg-muted/40 px-4 py-3">
+        <div className="text-xs text-muted-foreground">Notification email</div>
+        <div className="font-medium">{email ?? "—"}</div>
+      </div>
+      <Button asChild variant="outline" className="mt-4">
+        <a href="https://honest.money/dashboard/account" target="_blank" rel="noreferrer">Manage profile at HME <ExternalLink className="ml-1 h-4 w-4" /></a>
+      </Button>
+    </section>
   );
 }
