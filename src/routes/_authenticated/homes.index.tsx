@@ -29,6 +29,7 @@ function Homes() {
   const allowance = useQuery({ queryKey: ["property-allowance"], refetchInterval: 10_000, queryFn: async () => { const { data, error } = await supabase.rpc("my_property_allowance"); if (error) throw error; return data?.[0] ?? null; } });
   const quota = allowance.data;
   const full = !!quota && quota.property_limit !== null && quota.property_count >= quota.property_limit;
+  const plansAtBottom = !showPlans || !!quota && (quota.property_count > 0 || quota.property_limit !== 1);
 
   async function go(e: React.FormEvent) {
     e.preventDefault(); setBusy(true);
@@ -52,7 +53,7 @@ function Homes() {
           ))}
         </div>
       </section>
-      {showPlans && (
+      {!plansAtBottom && (
         <div className="mb-10">
           <h2 className="text-3xl font-bold">Welcome to the realm</h2>
           <p className="mb-4 mt-1 text-muted-foreground">Pick a plan, then <Link to="/wallet" className="underline">add some credits</Link> so the Keeper can get to work. You can change this any time from your treasury.</p>
@@ -75,6 +76,7 @@ function Homes() {
         <Button size="lg" disabled={busy || full || !quota} className="h-11">{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Surveying…</> : "Survey my castle"}</Button>
       </form>
       {busy && <SurveyProgress address={address} />}
+      {plansAtBottom && <div className="mt-12"><PlanPicker returnPath="/homes" /></div>}
     </main>
   );
 }
