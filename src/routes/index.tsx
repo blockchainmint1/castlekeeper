@@ -4,6 +4,7 @@ import { Camera, CalendarCheck, Fingerprint, MapPin, ShieldCheck, Sparkles } fro
 import { Button } from "@/components/ui/button";
 import { Brand } from "@/components/app/Brand";
 import { Footer } from "@/components/app/Footer";
+import { KnightChat } from "@/components/app/KnightChat";
 import hero from "@/assets/castle-hero.jpg";
 
 export const Route = createFileRoute("/")({
@@ -13,6 +14,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Enter an address, get an AI upkeep plan, and log photo and video proof that home warranty companies can trust." },
       { property: "og:title", content: "Castle Keeper — Proof your home was cared for" },
       { property: "og:description", content: "AI home maintenance plans with tamper-evident proof of upkeep for home warranties." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Landing,
@@ -54,6 +57,7 @@ function Landing() {
             </div>
           ))}
         </div>
+        <KnightChat />
         <section className="mt-20 grid items-center gap-10 rounded-lg border bg-secondary p-10 md:grid-cols-2">
           <div>
             <h2 className="text-3xl font-bold">A record fit for the crown — and the warranty company</h2>
