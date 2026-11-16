@@ -69,6 +69,7 @@ function Landing() {
           <div>
             <h2 className="text-3xl font-bold">A record fit for the crown — and the warranty company</h2>
             <p className="mt-4 text-muted-foreground">Log entries can't be edited or deleted after they're saved, and every photo and video carries a SHA-256 fingerprint — ready to anchor to IPFS and blockchain through File Fingerprint.</p>
+            <p className="mt-4 text-sm"><Link to="/guides/home-warranty-claim-denied-lack-of-maintenance" className="text-primary underline">Guide: home warranty claim denied for lack of maintenance (free log template)</Link></p>
           </div>
           <div className="flex items-center gap-4 rounded-lg bg-card p-6 shadow-card">
             <Fingerprint className="h-12 w-12 shrink-0 text-primary" />
