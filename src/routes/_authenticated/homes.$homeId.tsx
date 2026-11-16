@@ -81,7 +81,10 @@ function HomePage() {
 
           <TabsContent value="parts" className="mt-6">
             <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-              <p className="text-muted-foreground">Turn off anything your home doesn't have, then build your plan.</p>
+              <div>
+                <h2 className="text-lg font-semibold">Part 1 · The Basics</h2>
+                <p className="text-muted-foreground">These are all the normal things we think your home has, or could have — turn off anything it doesn't. You can add more of your own items on the next step.</p>
+              </div>
               <Button onClick={makePlan} disabled={planning}>{planning ? <><Loader2 className="h-4 w-4 animate-spin" /> Building plan…</> : <><Sparkles className="h-4 w-4" /> {tasks.data?.length ? "Rebuild plan" : "Build my plan"}</>}</Button>
             </div>
             <div className="grid gap-6 md:grid-cols-2">
